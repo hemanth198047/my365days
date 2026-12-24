@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { change, signOut } from '../api';
+import { Alert } from 'react-native';
+import { change, request, signOut } from '../api';
 import { Form } from '../form';
 import { keepToken, pushToken, savedToken } from '../push';
 import { Button, Card, Line, Screen, useData } from '../ui';
@@ -60,6 +61,11 @@ export default function Settings() {
         { name: 'next', label: 'New password (10 characters or more)', kind: 'secret', required: true }]}
         onSubmit={(v) => run(() => change('/auth/password', 'POST', v), 'Password changed. Other sessions are signed out.')} />
       <Button label="Sign out" quiet onPress={signOut} />
+      <Line muted>Delete account. This removes all your data for good. A subscription bought through the App Store or Google Play must be cancelled there.</Line>
+      <Form submit="Delete my account" fields={[{ name: 'password', label: 'Password', kind: 'secret', required: true }]}
+        onSubmit={(v) => Alert.alert('Delete your account?', 'All your data will be removed. This cannot be undone.', [
+          { text: 'Keep it', style: 'cancel' },
+          { text: 'Delete', style: 'destructive', onPress: () => run(async () => { await request('/account/delete', v); await signOut(); }, '') }])} />
     </Screen>
   );
 }

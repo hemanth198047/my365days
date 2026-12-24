@@ -133,7 +133,7 @@ public class PaymentController {
         JsonNode event = json.readTree(body);
         String kind = event.path("event").asText();
         if (kind.startsWith("subscription.")) {
-            subscription(kind, event.at("/payload/subscription/entity"));
+            subscription(kind, event.at("/payload/subscription/entity"), event.at("/payload/payment/entity"));
             return;
         }
         if (kind.equals("refund.processed")) {
@@ -157,18 +157,31 @@ public class PaymentController {
     }
 
     /** A charge extends the plan to the end of the paid cycle. Repeated or late deliveries cannot shorten it. */
-    private void subscription(String kind, JsonNode s) {
-        var row = db.find("select user_id, plan from subscription where id = ?", s.path("id").asText(""));
+    private void subscription(String kind, JsonNode s, JsonNode charge) {
+        var row = db.find("select user_id, plan, period from subscription where id = ? for update", s.path("id").asText(""));
         if (row.isEmpty()) return;
-        db.update("update subscription set status = ? where id = ?", s.path("status").asText("active"), s.path("id").asText());
+        // Messages can arrive late: a subscription that has ended stays ended.
+        db.update("update subscription set status = ? where id = ? and status not in ('cancelled','completed','expired')",
+                s.path("status").asText("active"), s.path("id").asText());
         long end = s.path("current_end").asLong();
-        if (!kind.equals("subscription.charged") || end <= 0) return;
+        if (!kind.equals("subscription.charged")) return;
+        receipt(row.get(), charge);
+        if (end <= 0) return;
         var until = java.time.Instant.ofEpochSecond(end);
         db.update("update app_user set plan_until = case when plan = ? and plan_until > ? then plan_until else ? end, plan = ? where id = ?",
                 row.get().get("plan"), until, until, row.get().get("plan"), row.get().get("userId"));
     }
 
-    /** A full refund of a one-off payment takes back the time it bought. */
+    /** Each renewal charge is recorded once, so it has a receipt and can be refunded. */
+    private void receipt(Map<String, Object> sub, JsonNode charge) {
+        String id = charge.path("id").asText("");
+        long amount = charge.path("amount").asLong();
+        if (id.isEmpty() || amount <= 0 || db.find("select 1 from payment where provider_payment_id = ?", id).isPresent()) return;
+        db.update("insert into payment(id, user_id, plan, period, amount, currency, status, paid_at, provider_payment_id) values (?,?,?,?,?,?,'PAID',now(),?)",
+                UUID.randomUUID(), sub.get("userId"), sub.get("plan"), sub.get("period"), amount, charge.path("currency").asText(currency), id);
+    }
+
+    /** A full refund of a payment takes back the time it bought. */
     private void refunded(JsonNode refund) {
         var row = db.find("select id, user_id, plan, period, amount from payment where provider_payment_id = ? and status = 'PAID' for update",
                 refund.path("payment_id").asText(""));

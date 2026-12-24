@@ -34,6 +34,7 @@ function DataAndReminders() {
       <h2>Your data</h2>
       <div className="panel">
         <button onClick={() => exportData.mutate()}>Download all my data</button>
+        <p>Deleting your account cancels a subscription bought on this website. One bought through the App Store or Google Play must be cancelled there.</p>
         <form className="row" style={{ marginTop: '1rem' }} onSubmit={(e) => {
           const f = formData(e);
           if (confirm('Permanently delete your account and all its data? This cannot be undone.')) erase.mutate(f.password);

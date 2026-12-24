@@ -89,6 +89,20 @@ public class SubscriptionController {
         db.update("update subscription set ends_at_cycle = true where id = ?", id);
     }
 
+    /** Before an account is removed: without this the payment service would go on charging with nothing left here to stop it. */
+    public void cancelAll(UUID user) {
+        for (var s : db.rows("select id from subscription where user_id = ? and status not in ('cancelled','completed','expired')", user)) {
+            String id = (String) s.get("id");
+            if (!id.matches("[A-Za-z0-9_]+")) continue;
+            try {
+                call("/v1/subscriptions/" + id + "/cancel", Map.of("cancel_at_cycle_end", 0));
+            } catch (ApiException e) {
+                throw new ApiException(HttpStatus.BAD_GATEWAY, "Your subscription could not be cancelled, so the account was not deleted. Try again later.");
+            }
+            db.update("update subscription set status = 'cancelled' where id = ?", id);
+        }
+    }
+
     /** A plain receipt for a payment. It is not a tax invoice. */
     @GetMapping(value = "/receipts/{id}", produces = MediaType.TEXT_PLAIN_VALUE)
     public String receipt(@PathVariable UUID id) {

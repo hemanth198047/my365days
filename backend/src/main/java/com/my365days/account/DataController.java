@@ -28,11 +28,14 @@ public class DataController {
     private final PasswordEncoder passwords;
 
     private final FamilyService families;
+    private final com.my365days.billing.SubscriptionController subscriptions;
     private final com.my365days.modules.JournalSeal journal;
     private final com.fasterxml.jackson.databind.ObjectMapper mapper;
 
     DataController(Db db, Current current, PasswordEncoder passwords, FamilyService families,
-                   com.my365days.modules.JournalSeal journal, com.fasterxml.jackson.databind.ObjectMapper mapper) {
+                   com.my365days.modules.JournalSeal journal, com.fasterxml.jackson.databind.ObjectMapper mapper,
+                   com.my365days.billing.SubscriptionController subscriptions) {
+        this.subscriptions = subscriptions;
         this.journal = journal;
         this.mapper = mapper;
         this.families = families;
@@ -85,6 +88,7 @@ public class DataController {
     public void delete(@Valid @RequestBody Delete d) {
         var user = db.one("select password_hash from app_user where id = ?", current.user());
         if (!passwords.matches(d.password(), (String) user.get("passwordHash"))) throw ApiException.bad("The password is incorrect");
+        subscriptions.cancelAll(current.user());
         families.detach(current.workspace());
         db.update("delete from app_user where id = ?", current.user());
     }

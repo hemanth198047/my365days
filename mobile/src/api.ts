@@ -51,7 +51,8 @@ export async function signOut() {
   if (session) {
     // Stop this device receiving the account's notifications.
     const address = await savedToken();
-    if (address) await send('/notifications/targets/remove', 'POST', JSON.stringify({ kind: 'EXPO', address })).catch(() => {});
+    // No retry: a refused token leads back here through refresh(), which would then wait on itself.
+    if (address) await send('/notifications/targets/remove', 'POST', JSON.stringify({ kind: 'EXPO', address }), undefined, false).catch(() => {});
     await keepToken(null);
     await fetch(session.server + '/api/auth/logout', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: session.refreshToken }),
