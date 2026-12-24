@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import ClassStarters from './ClassStarters';
+import AreaExtras, { MaintenanceDone, Roadmap } from './AreaExtras';
 import { Err, Field, formData, Page, State, useGet, useSave } from '../ui';
 
 interface F { name: string; label: string; kind: string; required: boolean; options?: string[]; min?: number; max?: number }
@@ -48,6 +49,8 @@ function Records({ type }: { type: T }) {
         {type.id === 'flashcard' && <><button onClick={() => setShown(shown === r.id ? undefined : r.id)}>{shown === r.id ? 'Hide answer' : 'Show answer'}</button>
           {shown === r.id && <span style={{ flexBasis: '100%' }}>{r.answer}</span>}</>}
         {(type.id === 'revision' || (type.id === 'flashcard' && shown === r.id)) && <><button onClick={() => review.mutate({ id: r.id, ok: true })}>Remembered</button><button onClick={() => review.mutate({ id: r.id, ok: false })}>Forgot</button></>}
+        {type.id === 'maintenance' && <MaintenanceDone id={r.id} />}
+        {type.id === 'skill' && <Roadmap skill={r.name} />}
         <button className="link" onClick={() => { setEditing(r); setOpen(true); }}>Edit</button>
         <button className="link danger" onClick={() => confirm('Delete this record?') && del.mutate(r.id)}>Delete</button>
       </li>)}</ul>
@@ -68,6 +71,7 @@ export default function Area({ area, title }: { area: string; title: string }) {
       {NOTES[area] && <p className="muted">{NOTES[area]}</p>}
       <State q={types} />
       {area === 'student' && <ClassStarters />}
+      <AreaExtras area={area} />
       {!!insights.data?.length && <section className="panel"><ul>{insights.data.map((i) => <li key={i}>{i}</li>)}</ul></section>}
       {types.data?.filter((t) => t.area === area).map((t) => <Records key={t.id} type={t} />)}
     </Page>

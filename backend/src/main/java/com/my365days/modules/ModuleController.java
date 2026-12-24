@@ -100,6 +100,34 @@ public class ModuleController {
         return Map.of("nextDue", due, "interval", next);
     }
 
+    @PostMapping("/records/maintenance/{id}/done")
+    @Transactional
+    public Map<String, Object> maintained(@PathVariable UUID id) {
+        var data = read(one("maintenance", id));
+        LocalDate next = today().plusDays(((Number) data.getOrDefault("everyDays", 30)).longValue());
+        data.put("nextDue", next.toString());
+        data.put("lastDone", today().toString());
+        db.update("update module_record set day=?, data=?::jsonb where id=? and workspace_id=?", next, write(data), id, current.workspace());
+        return Map.of("nextDue", next);
+    }
+
+    /** Every dated record of an area, for one calendar of what is coming. */
+    @GetMapping("/calendar/{area}")
+    public List<Map<String, Object>> calendar(@PathVariable String area) {
+        var types = ModuleTypes.ALL.values().stream().filter(t -> t.area().equals(area) && t.dayField() != null).map(Type::id).toList();
+        if (types.isEmpty()) return List.of();
+        String marks = String.join(",", Collections.nCopies(types.size(), "?"));
+        List<Object> args = new ArrayList<>();
+        args.add(current.workspace());
+        args.add(today());
+        args.addAll(types);
+        return db.rows("select day, type, data->>'name' as name from module_record where workspace_id = ? and day >= ? and type in (" + marks + ") order by day limit 30",
+                args.toArray()).stream().map(r -> {
+            r.put("type", ModuleTypes.ALL.get((String) r.get("type")).label());
+            return r;
+        }).toList();
+    }
+
     /** Figures worked out from the records; each one is empty until there is something to count. */
     @GetMapping("/insights/{area}")
     public List<String> insights(@PathVariable String area) {
@@ -153,12 +181,27 @@ public class ModuleController {
                           and data->>'effort' is not null order by score desc limit 3""", ws)
                         .forEach(r -> out.add("Idea score (pain × reach ÷ effort) " + Math.round(((Number) r.get("score")).doubleValue() * 10) / 10.0 + ": " + r.get("name")));
                 long building = db.rows("select 1 from module_record where workspace_id=? and type='product' and data->>'stage' in ('Building','Beta')", ws).size();
+                count(out, "maintenance or cleaning jobs due", "type='maintenance' and day <= ?", today);
+                db.rows("""
+                        select data->>'name' as name, data->>'quantity' as q from module_record where workspace_id=? and type='stock'
+                        and (data->>'quantity')::numeric <= (data->>'reorderAt')::numeric limit 10""", ws)
+                        .forEach(r -> out.add("Reorder " + r.get("name") + " (" + new java.math.BigDecimal((String) r.get("q")).stripTrailingZeros().toPlainString() + " left)"));
+                var kept = db.one("""
+                        select count(*)::int as ever, count(*) filter (where data->>'ended' is null or (data->>'ended')::date > ?)::int as still
+                        from module_record where workspace_id=? and type='customer'""", today, ws);
+                if ((Integer) kept.get("ever") >= 3)
+                    out.add("Customers still with you: " + Math.round(100.0 * (Integer) kept.get("still") / (Integer) kept.get("ever")) + "% of " + kept.get("ever"));
                 if (building > 1) out.add(building + " products are in progress. Consider finishing one before starting another.");
             }
             case "learning" -> {
                 var t = db.one("select coalesce(sum((data->>'minutes')::numeric),0) as m from module_record where workspace_id=? and type='study_log' and day > ?", ws, today.minusDays(7));
                 double minutes = ((Number) t.get("m")).doubleValue();
-                if (minutes > 0) out.add("Learning in the last 7 days: " + Math.round(minutes / 6) / 10.0 + " hours");
+                var planned = db.one("""
+                        select coalesce(sum(end_min - start_min), 0)::int as m from time_block
+                        where workspace_id=? and day > ? and day <= ? and lower(category) ~ 'learn|study'""", ws, today.minusDays(7), today);
+                if (minutes > 0 || (Integer) planned.get("m") > 0)
+                    out.add("Learning in the last 7 days: " + Math.round(minutes / 6) / 10.0 + " hours logged, "
+                            + Math.round((Integer) planned.get("m") / 6.0) / 10.0 + " hours planned on saved days");
             }
             case "wellness" -> {
                 var a = db.one("""

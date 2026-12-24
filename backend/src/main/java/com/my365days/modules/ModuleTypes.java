@@ -27,7 +27,9 @@ public final class ModuleTypes {
         add("flashcard", s, "Flashcards (active recall)", "nextDue", false, ref("subject"), req("name", "Question", Kind.TEXT), req("answer", "Answer", Kind.LONG), req("nextDue", "Next test", Kind.DATE), num("interval", "Days between", 1, 365));
         add("study_session", s, "Study sessions", "date", false, ref("subject"), req("date", "Date", Kind.DATE), req("name", "What you studied", Kind.TEXT), num("minutes", "Minutes", 1, 1440, true), num("focus", "Focus 1-5", 1, 5));
         add("activity", s, "Sports, recreation and activities", null, false, req("name", "Activity", Kind.TEXT), choice("kind", "Kind", "Sport", "Art or music", "Club", "Play"), num("hoursPerWeek", "Hours a week", 0, 60));
-        add("work_item", w, "Work items", "due", false, req("name", "Item", Kind.TEXT), f("due", "Due", Kind.DATE), choice("state", "State", "Open", "Waiting", "Done"), f("note", "Note", Kind.LONG));
+        add("employer", w, "Employers and workplaces", null, false, req("name", "Employer", Kind.TEXT), f("role", "Your role there", Kind.TEXT), f("note", "Note", Kind.LONG));
+        add("project", w, "Projects and deliverables", "due", false, ref("employer"), req("name", "Project or deliverable", Kind.TEXT), f("due", "Due", Kind.DATE), choice("state", "State", "Planned", "In progress", "Delivered"), num("progress", "Progress %", 0, 100), f("evidence", "Evidence", Kind.LONG));
+        add("work_item", w, "Work items", "due", false, ref("project"), req("name", "Item", Kind.TEXT), f("due", "Due", Kind.DATE), choice("state", "State", "Open", "Waiting", "Done"), f("note", "Note", Kind.LONG));
         add("meeting", w, "Meetings and follow-ups", "date", false, req("name", "Meeting", Kind.TEXT), req("date", "Date", Kind.DATE), f("actions", "Actions", Kind.LONG));
         add("achievement", w, "Achievements", "date", false, req("name", "Achievement", Kind.TEXT), req("date", "Date", Kind.DATE), f("impact", "Impact", Kind.LONG));
 
@@ -40,9 +42,18 @@ public final class ModuleTypes {
         add("checklist", b, "Operations checklist", null, true, ref("business"), req("name", "Daily check", Kind.TEXT));
         add("supplier", b, "Suppliers", null, false, ref("business"), req("name", "Supplier", Kind.TEXT), f("contact", "Contact", Kind.TEXT), f("followUp", "Follow up on", Kind.DATE));
 
+        add("risk", b, "Business risks", null, false, ref("business"), req("name", "Risk", Kind.TEXT), num("chance", "Chance 1-3", 1, 3), num("impact", "Impact 1-3", 1, 3), f("response", "What you will do", Kind.LONG), choice("state", "State", "Open", "Closed"));
+        add("campaign", b, "Marketing", "date", false, ref("business"), req("name", "Activity", Kind.TEXT), req("date", "Date", Kind.DATE), num("cost", "Cost", 0, 1e9), num("leads", "Enquiries it brought", 0, 1e7), f("learned", "What worked", Kind.LONG));
+        add("feedback", b, "Customer feedback", "date", false, ref("business"), req("date", "Date", Kind.DATE), req("name", "What was said", Kind.TEXT), choice("state", "State", "New", "Acted on", "Noted"));
+        add("staff", b, "Staff and responsibilities", null, false, ref("business"), req("name", "Person", Kind.TEXT), f("duties", "Responsibilities", Kind.LONG), f("days", "Working days", Kind.TEXT));
+        add("stock", b, "Stock to watch", null, false, ref("business"), req("name", "Item", Kind.TEXT), num("quantity", "In hand", 0, 1e9, true), num("reorderAt", "Reorder at", 0, 1e9, true), f("unit", "Unit", Kind.TEXT));
+        add("maintenance", b, "Maintenance and cleaning", "nextDue", false, ref("business"), req("name", "Job", Kind.TEXT), req("nextDue", "Next due", Kind.DATE), num("everyDays", "Repeat every (days)", 1, 730, true));
         add("course", l, "Courses and certifications", "target", false, req("name", "Course", Kind.TEXT), f("skill", "Skill", Kind.TEXT), num("progress", "Progress %", 0, 100), f("target", "Finish by", Kind.DATE), f("certificate", "Certificate", Kind.TEXT));
         add("book", l, "Books", null, false, req("name", "Title", Kind.TEXT), num("pages", "Pages", 1, 100000), num("read", "Pages read", 0, 100000));
         add("skill", l, "Skills", null, false, req("name", "Skill", Kind.TEXT), num("level", "Level 1-5", 1, 5), num("target", "Target 1-5", 1, 5));
+        add("resource", l, "Articles, videos and links", null, false, req("name", "Title", Kind.TEXT), choice("kind", "Kind", "Article", "Video", "Podcast", "Practice", "Project"), f("link", "Link", Kind.TEXT), f("skill", "Skill", Kind.TEXT), choice("state", "State", "To do", "Done"));
+        add("note", l, "Learning notes", "date", false, req("date", "Date", Kind.DATE), req("name", "Topic", Kind.TEXT), req("text", "What I want to remember", Kind.LONG));
+        add("assessment", l, "Skill checks", "date", false, req("date", "Date", Kind.DATE), req("name", "Skill", Kind.TEXT), num("level", "Level 1-5", 1, 5, true), f("evidence", "How you know", Kind.LONG));
         add("study_log", l, "Learning log", "date", false, req("date", "Date", Kind.DATE), req("name", "What", Kind.TEXT), num("minutes", "Minutes", 1, 1440, true));
 
         add("habit", h, "Habits", null, true, req("name", "Habit", Kind.TEXT));

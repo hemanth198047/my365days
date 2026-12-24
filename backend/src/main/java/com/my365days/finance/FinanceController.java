@@ -18,7 +18,8 @@ public class FinanceController {
 
     public record Entry(@NotNull LocalDate day, @NotBlank @Size(max = 80) String stream, @NotNull Type type,
                         @NotNull @DecimalMin("0") @Digits(integer = 12, fraction = 2) BigDecimal amount,
-                        @Size(max = 500) String note, UUID goalId) {}
+                        @Size(max = 500) String note, UUID goalId, @Pattern(regexp = "^$|[A-Z]{3}") String currency,
+                        @DecimalMin(value = "0", inclusive = false) @Digits(integer = 10, fraction = 8) BigDecimal rate) {}
     public record Target(@NotBlank @Size(max = 80) String stream, @NotNull @DecimalMin("0") BigDecimal annualAmount,
                          @NotNull @Size(min = 12, max = 12) List<@NotNull @DecimalMin("0") @DecimalMax("1") BigDecimal> shares) {}
 
@@ -33,7 +34,7 @@ public class FinanceController {
     @GetMapping("/entries")
     public List<Map<String, Object>> entries(@RequestParam int year) {
         return db.rows("""
-                select id, day, stream, type, amount, note, source from financial_entry
+                select id, day, stream, type, amount, note, source, currency, original_amount, rate from financial_entry
                 where workspace_id = ? and day between ? and ? order by day desc, stream limit 1000""",
                 current.workspace(), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
     }
@@ -41,9 +42,12 @@ public class FinanceController {
     @PostMapping("/entries")
     public Map<String, Object> add(@Valid @RequestBody Entry e) {
         if (e.goalId() != null) db.one("select 1 from goal where id = ? and workspace_id = ?", e.goalId(), current.workspace());
+        boolean foreign = e.currency() != null && !e.currency().isEmpty();
+        if (foreign && e.rate() == null) throw ApiException.bad("Give the exchange rate to your own currency");
         UUID id = UUID.randomUUID();
-        db.update("insert into financial_entry(id, workspace_id, day, stream, type, amount, note, goal_id) values (?,?,?,?,?,?,?,?)",
-                id, current.workspace(), e.day(), e.stream().trim(), e.type(), e.amount(), e.note(), e.goalId());
+        db.update("insert into financial_entry(id, workspace_id, day, stream, type, amount, note, goal_id, currency, original_amount, rate) values (?,?,?,?,?,?,?,?,?,?,?)",
+                id, current.workspace(), e.day(), e.stream().trim(), e.type(), foreign ? e.amount().multiply(e.rate()).setScale(2, java.math.RoundingMode.HALF_UP) : e.amount(),
+                e.note(), e.goalId(), foreign ? e.currency() : null, foreign ? e.amount() : null, foreign ? e.rate() : null);
         return Map.of("id", id);
     }
 
