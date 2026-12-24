@@ -14,6 +14,16 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// Pushes carry no content, so the text is deliberately general.
+self.addEventListener('push', (event) => {
+  event.waitUntil(self.registration.showNotification('My365Days', { body: 'You have a reminder. Open to see it.', icon: '/icon-192.png', tag: 'my365-reminder' }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow('/today'));
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);

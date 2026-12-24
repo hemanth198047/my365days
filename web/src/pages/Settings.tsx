@@ -1,3 +1,4 @@
+import NotificationSettings from './NotificationSettings';
 import PasswordForm from './PasswordForm';
 import { useState } from 'react';
 import { api, download, setTokens, signOut } from '../api';
@@ -87,6 +88,7 @@ export default function Settings() {
             {p.id && !p.isPrimary && <button type="button" className="link danger" onClick={() => remove.mutate(p.id)}>Delete</button>}</div>
         </form>
       ))}
+      <NotificationSettings />
       <PasswordForm />
       <DataAndReminders />
     </Page>

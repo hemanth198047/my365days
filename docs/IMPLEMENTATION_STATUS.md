@@ -114,6 +114,16 @@
 | F108 | Task, goal, schedule and record search | API checked | yes | yes | no | |
 | F109 | Change password | API checked | yes | yes | no | |
 | F110 | Consistent theme colour and print styles | Builds | yes | yes | no | |
+| F111 | Email over SMTP | Stub server checked | yes | yes | no | no real mail service tried; plain text |
+| F112 | Password reset request | Checked | yes | yes | no | same answer for unknown addresses |
+| F113 | Password reset | Checked | yes | yes | no | 30-minute single-use link |
+| F114 | Email verification | Checked | yes | yes | no | not required to sign in |
+| F115 | Reminder emails | Checked with stub | yes | yes | no | opt-in, verified addresses only |
+| F116 | Browser push | Request checked with stub | yes | yes | no | no content in the message; not tried in a browser |
+| F117 | Scheduled delivery with quiet hours and limit | Once-only delivery checked | yes | yes | no | one server instance only |
+| F118 | Mobile push through Expo | Request checked with stub | yes | yes | no | app registration comes with the mobile batch |
+| F119 | Notification settings | Builds | yes | yes | no |  |
+| F120 | Push key generator | Checked | yes | yes | no |  |
 
 ## Still to do
 **Testing and hardening (batch 11):** automated tests, authorization tests, security review, using every screen, Docker images, PowerShell scripts, a device run of the mobile app.

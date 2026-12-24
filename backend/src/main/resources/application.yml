@@ -26,3 +26,20 @@ ai:
 billing:
   # When false every feature is open, which suits a personal or self-hosted server.
   enforce: ${BILLING_ENFORCE:false}
+app-url: ${APP_URL:http://localhost:5173}
+mail:
+  # Email is off until a host and sender are set.
+  host: ${MAIL_HOST:}
+  port: ${MAIL_PORT:587}
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  from: ${MAIL_FROM:}
+  starttls: ${MAIL_STARTTLS:true}
+push:
+  # Browser push needs a VAPID key pair (scripts/vapid-keys.mjs). Mobile push sends through Expo's service.
+  vapid-public: ${VAPID_PUBLIC_KEY:}
+  vapid-private: ${VAPID_PRIVATE_KEY:}
+  contact: ${VAPID_CONTACT:}
+  extra-hosts: ${PUSH_EXTRA_HOSTS:}
+  expo-enabled: ${EXPO_PUSH_ENABLED:false}
+  expo-url: ${EXPO_PUSH_URL:https://exp.host/--/api/v2/push/send}

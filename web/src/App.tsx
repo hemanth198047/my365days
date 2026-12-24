@@ -6,6 +6,7 @@ import Auth from './pages/Auth';
 import { routes } from './routes';
 import Reminders from './Reminders';
 import Sync from './Sync';
+import EmailLink from './pages/EmailLink';
 
 export default function App() {
   const [authed, setAuthed] = useState(signedIn());
@@ -16,6 +17,7 @@ export default function App() {
     return () => window.removeEventListener('auth', sync);
   }, [client]);
 
+  if (location.pathname === '/reset' || location.pathname === '/verify') return <EmailLink />;
   if (!authed) return <Auth />;
   return (
     <div className="shell">
