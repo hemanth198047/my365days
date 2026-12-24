@@ -1,0 +1,6 @@
+{
+ "class-6": {"label":"Class 6","subjects":["English","Second language","Mathematics","Science","Social studies","Computers"],"day":["09:00-09:45","09:45-10:30","10:45-11:30","11:30-12:15","13:00-13:45","13:45-14:30"]},
+ "class-12-science": {"label":"Class 12 science","subjects":["English","Physics","Chemistry","Mathematics","Biology or Computer science"],"day":["08:30-09:20","09:20-10:10","10:25-11:15","11:15-12:05","12:45-13:35","13:35-14:25"]},
+ "class-12-commerce": {"label":"Class 12 commerce","subjects":["English","Accountancy","Business studies","Economics","Mathematics"],"day":["08:30-09:20","09:20-10:10","10:25-11:15","11:15-12:05","12:45-13:35"]},
+ "exam": {"label":"Competitive exam","subjects":["Quantitative aptitude","Reasoning","Language","General awareness"],"day":["06:00-07:30","17:00-18:00","19:00-20:00"]}
+}

@@ -62,7 +62,10 @@ public class AiService {
     }
 
     public String systemPrompt(UUID ws) {
-        return "You are a planning coach inside a personal planner. Style: " + settings(ws).get("coachingStyle") + ".\n"
+        // The primary role's own coaching style wins over the general setting.
+        String style = db.find("select coaching_style from profile where workspace_id = ? and is_primary and coalesce(coaching_style, '') <> ''", ws)
+                .map(r -> (String) r.get("coachingStyle")).orElse((String) settings(ws).get("coachingStyle"));
+        return "You are a planning coach inside a personal planner. Style: " + style.replace("<", "").replace(">", "") + ".\n"
                 + """
                 Rules:
                 - Ground every statement in the records provided. Never invent completed tasks, money or personal facts. Say when data is missing.

@@ -116,6 +116,17 @@ public class PlannerController {
                 int to = f.isBefore(end) ? f.atZone(zone).toLocalTime().toSecondOfDay() / 60 : 1440;
                 busy.add(new int[]{a.toSecondOfDay() / 60, to});
             }
+            // Family events for me or for everyone, and classes on the timetable, are times that are already taken.
+            for (var f : db.rows("""
+                    select i.start_min, coalesce(i.end_min, i.start_min + 60) as end_min from family_item i
+                    join family_member m on m.family_id = i.family_id and m.workspace_id = ?
+                    where i.kind in ('EVENT','MEETING','ACTIVITY') and i.day = ? and i.start_min is not null and (i.assignee is null or i.assignee = m.id)""", ws, date))
+                busy.add(new int[]{(Integer) f.get("startMin"), Math.min(1440, (Integer) f.get("endMin"))});
+            for (var c : db.rows("select data->>'start' as s, data->>'end' as e from module_record where workspace_id = ? and type = 'class_slot' and data->>'weekday' = ?",
+                    ws, date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH))) {
+                int s = LocalTime.parse((String) c.get("s")).toSecondOfDay() / 60;
+                busy.add(new int[]{s, c.get("e") == null ? s + 45 : LocalTime.parse((String) c.get("e")).toSecondOfDay() / 60});
+            }
             var blocks = days.blocks(ws, date).stream().map(m -> new Block((UUID) m.get("id"), (Integer) m.get("startMin"), (Integer) m.get("endMin"),
                     (String) m.get("category"), (String) m.get("activity"), (String) m.get("status"), (String) m.get("actualNote"),
                     (Integer) m.get("actualMin"), Boolean.TRUE.equals(m.get("locked")),

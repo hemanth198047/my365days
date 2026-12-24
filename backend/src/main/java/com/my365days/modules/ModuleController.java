@@ -87,10 +87,11 @@ public class ModuleController {
         db.update("update module_record set data=?::jsonb where id=? and workspace_id=?", write(data), id, current.workspace());
     }
 
-    @PostMapping("/records/revision/{id}/review")
+    @PostMapping("/records/{type}/{id}/review")
     @Transactional
-    public Map<String, Object> review(@PathVariable UUID id, @RequestParam boolean remembered) {
-        var data = read(one("revision", id));
+    public Map<String, Object> review(@PathVariable String type, @PathVariable UUID id, @RequestParam boolean remembered) {
+        if (!type.equals("revision") && !type.equals("flashcard")) throw ApiException.bad("This record is not reviewed");
+        var data = read(one(type, id));
         int next = ModuleRules.nextInterval(((Number) data.getOrDefault("interval", 1)).intValue(), remembered);
         LocalDate due = today().plusDays(next);
         data.put("interval", next);
@@ -111,6 +112,10 @@ public class ModuleController {
                         .forEach(e -> out.add(e.get("name") + ": " + (((LocalDate) e.get("day")).toEpochDay() - today.toEpochDay()) + " days left"));
                 count(out, "homework overdue", "type='homework' and data->>'state'='Open' and day < ?", today);
                 count(out, "topics due for revision", "type='revision' and day <= ?", today);
+                count(out, "flashcards to test yourself on", "type='flashcard' and day <= ?", today);
+                var studied = db.one("select coalesce(sum((data->>'minutes')::numeric),0) as m from module_record where workspace_id=? and type='study_session' and day > ?", ws, today.minusDays(7));
+                if (((Number) studied.get("m")).intValue() > 0)
+                    out.add("Studied in the last 7 days: " + Math.round(((Number) studied.get("m")).doubleValue() / 6) / 10.0 + " hours");
                 db.rows("""
                         select s.data->>'name' as name, round(avg((m.data->>'score')::numeric * 100 / (m.data->>'outOf')::numeric), 1) as average,
                                (s.data->>'targetMark')::numeric as target

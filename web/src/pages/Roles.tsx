@@ -27,6 +27,11 @@ function Area({ area, path, title }: { area: string; path: string; title: string
   );
 }
 
+function Advice({ id }: { id: string }) {
+  const q = useGet<string[]>(`/profiles/${id}/advice`);
+  return q.data?.length ? <section className="panel"><h2 style={{ marginTop: 0 }}>Worth doing next</h2><ul>{q.data.map((x) => <li key={x}>{x}</li>)}</ul></section> : null;
+}
+
 export default function Roles() {
   const profiles = useGet<any[]>('/profiles');
   const [picked, setPicked] = useState<string>();
@@ -41,6 +46,7 @@ export default function Roles() {
       <State q={profiles} empty="Add a role under Settings to see its dashboard." />
       {p && <>
         <p className="muted">{nice(p.roleType)}{p.roleType === 'RETIRED' || p.roleType === 'HOMEMAKER' ? ' · family and money have their own pages' : ''}</p>
+        <Advice id={p.id} />
         <div className="grid" style={{ alignItems: 'start' }}>
           {areas(p.roleType).map(([a, path, title]) => <Area key={a} area={a} path={path} title={title} />)}
           <section className="panel">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
+import ClassStarters from './ClassStarters';
 import { Err, Field, formData, Page, State, useGet, useSave } from '../ui';
 
 interface F { name: string; label: string; kind: string; required: boolean; options?: string[]; min?: number; max?: number }
@@ -27,7 +28,8 @@ function Records({ type }: { type: T }) {
   });
   const del = useSave((id: string) => api(`/modules/records/${type.id}/${id}`, 'DELETE'));
   const tick = useSave((v: any) => api(`/modules/records/${type.id}/${v.id}/check?done=${v.done}`, 'POST'));
-  const review = useSave((v: any) => api(`/modules/records/revision/${v.id}/review?remembered=${v.ok}`, 'POST'));
+  const review = useSave((v: any) => api(`/modules/records/${type.id}/${v.id}/review?remembered=${v.ok}`, 'POST'));
+  const [shown, setShown] = useState<string>();
   const parentName = (id: string) => parents.data?.find((p) => p.id === id)?.name;
   const summary = (r: any) => [parentName(r.parent), ...type.fields.filter((f) => f.name !== 'name' && f.kind !== 'REF' && f.kind !== 'LONG' && r[f.name] != null)
     .map((f) => `${f.label}: ${r[f.name]}`)].filter(Boolean).join(' · ');
@@ -43,7 +45,9 @@ function Records({ type }: { type: T }) {
       <ul className="list">{q.data?.map((r) => <li key={r.id} className="row">
         {type.check && <input type="checkbox" aria-label={`Done today: ${r.name}`} checked={r.doneToday} onChange={(e) => tick.mutate({ id: r.id, done: e.target.checked })} />}
         <span style={{ flex: 1 }}><strong>{r.name}</strong> <span className="muted">{summary(r)}{type.check && ` · streak ${r.streak} days`}</span></span>
-        {type.id === 'revision' && <><button onClick={() => review.mutate({ id: r.id, ok: true })}>Remembered</button><button onClick={() => review.mutate({ id: r.id, ok: false })}>Forgot</button></>}
+        {type.id === 'flashcard' && <><button onClick={() => setShown(shown === r.id ? undefined : r.id)}>{shown === r.id ? 'Hide answer' : 'Show answer'}</button>
+          {shown === r.id && <span style={{ flexBasis: '100%' }}>{r.answer}</span>}</>}
+        {(type.id === 'revision' || (type.id === 'flashcard' && shown === r.id)) && <><button onClick={() => review.mutate({ id: r.id, ok: true })}>Remembered</button><button onClick={() => review.mutate({ id: r.id, ok: false })}>Forgot</button></>}
         <button className="link" onClick={() => { setEditing(r); setOpen(true); }}>Edit</button>
         <button className="link danger" onClick={() => confirm('Delete this record?') && del.mutate(r.id)}>Delete</button>
       </li>)}</ul>
@@ -63,6 +67,7 @@ export default function Area({ area, title }: { area: string; title: string }) {
     <Page title={title}>
       {NOTES[area] && <p className="muted">{NOTES[area]}</p>}
       <State q={types} />
+      {area === 'student' && <ClassStarters />}
       {!!insights.data?.length && <section className="panel"><ul>{insights.data.map((i) => <li key={i}>{i}</li>)}</ul></section>}
       {types.data?.filter((t) => t.area === area).map((t) => <Records key={t.id} type={t} />)}
     </Page>

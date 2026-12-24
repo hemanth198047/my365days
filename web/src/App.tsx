@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { signedIn } from './api';
+import Nav from './Nav';
 import Auth from './pages/Auth';
 import { routes } from './routes';
 import Reminders from './Reminders';
@@ -22,10 +23,7 @@ export default function App() {
   if (!authed) return <Auth />;
   return (
     <div className="shell">
-      <nav aria-label="Main">
-        <strong>My365Days</strong>
-        {routes.map((r) => <NavLink key={r.path} to={r.path}>{r.label}</NavLink>)}
-      </nav>
+      <Nav />
       <main>
         <Sync />
         <Reminders />

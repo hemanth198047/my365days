@@ -24,6 +24,9 @@ public final class ModuleTypes {
         add("revision", s, "Spaced revision", "nextDue", false, ref("subject"), req("name", "Topic", Kind.TEXT), req("nextDue", "Next revision", Kind.DATE), num("interval", "Days between", 1, 365));
         add("mark", s, "Marks and mock tests", "date", false, ref("subject"), req("name", "Test", Kind.TEXT), req("date", "Date", Kind.DATE), choice("kind", "Kind", "Test", "Mock", "Exam"), num("score", "Score", 0, 10000, true), num("outOf", "Out of", 1, 10000, true), f("mistakes", "Mistakes to fix", Kind.LONG));
 
+        add("flashcard", s, "Flashcards (active recall)", "nextDue", false, ref("subject"), req("name", "Question", Kind.TEXT), req("answer", "Answer", Kind.LONG), req("nextDue", "Next test", Kind.DATE), num("interval", "Days between", 1, 365));
+        add("study_session", s, "Study sessions", "date", false, ref("subject"), req("date", "Date", Kind.DATE), req("name", "What you studied", Kind.TEXT), num("minutes", "Minutes", 1, 1440, true), num("focus", "Focus 1-5", 1, 5));
+        add("activity", s, "Sports, recreation and activities", null, false, req("name", "Activity", Kind.TEXT), choice("kind", "Kind", "Sport", "Art or music", "Club", "Play"), num("hoursPerWeek", "Hours a week", 0, 60));
         add("work_item", w, "Work items", "due", false, req("name", "Item", Kind.TEXT), f("due", "Due", Kind.DATE), choice("state", "State", "Open", "Waiting", "Done"), f("note", "Note", Kind.LONG));
         add("meeting", w, "Meetings and follow-ups", "date", false, req("name", "Meeting", Kind.TEXT), req("date", "Date", Kind.DATE), f("actions", "Actions", Kind.LONG));
         add("achievement", w, "Achievements", "date", false, req("name", "Achievement", Kind.TEXT), req("date", "Date", Kind.DATE), f("impact", "Impact", Kind.LONG));

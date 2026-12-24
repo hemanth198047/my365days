@@ -18,7 +18,8 @@ public class ProfileController {
 
     public record Profile(@NotBlank @Size(max = 80) String name, @NotNull RoleType roleType, boolean primary,
                           @Min(0) @Max(1439) int sleepStartMin, @Min(0) @Max(1439) int sleepEndMin,
-                          @Min(4) @Max(14) double sleepTargetHours, @Size(max = 500) String coachingStyle) {}
+                          @Min(4) @Max(14) double sleepTargetHours, @Size(max = 500) String coachingStyle,
+                          @Size(max = 200) @Pattern(regexp = "[a-z,]*") String areas) {}
 
     private final Db db;
     private final Current current;
@@ -31,7 +32,7 @@ public class ProfileController {
     @GetMapping
     public List<Map<String, Object>> list() {
         return db.rows("""
-                select id, name, role_type, is_primary, sleep_start_min, sleep_end_min, sleep_target_hours, coaching_style
+                select id, name, role_type, is_primary, sleep_start_min, sleep_end_min, sleep_target_hours, coaching_style, areas
                 from profile where workspace_id = ? order by is_primary desc, name""", current.workspace());
     }
 
@@ -61,8 +62,9 @@ public class ProfileController {
         if (p.primary()) db.update("update profile set is_primary = false where workspace_id = ? and id <> ?", ws, id);
         db.require(db.update("""
                 update profile set name = ?, role_type = ?, is_primary = is_primary or ?, sleep_start_min = ?,
-                       sleep_end_min = ?, sleep_target_hours = ?, coaching_style = ?
+                       sleep_end_min = ?, sleep_target_hours = ?, coaching_style = ?, areas = ?
                 where id = ? and workspace_id = ?""",
-                p.name(), p.roleType(), p.primary(), p.sleepStartMin(), p.sleepEndMin(), p.sleepTargetHours(), p.coachingStyle(), id, ws));
+                p.name(), p.roleType(), p.primary(), p.sleepStartMin(), p.sleepEndMin(), p.sleepTargetHours(), p.coachingStyle(),
+                p.areas() == null || p.areas().isEmpty() ? null : p.areas(), id, ws));
     }
 }

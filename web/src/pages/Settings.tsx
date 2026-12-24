@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { api, download, setTokens, signOut } from '../api';
 import { Err, Field, formData, hm, nice, Page, State, toMin, useGet, useSave } from '../ui';
 
+const STYLES = ['Friendly companion', 'Professional mentor', 'Student study partner', 'Business coach', 'Calm productivity guide', 'Direct accountability partner'];
+const AREAS: [string, string][] = [['student', 'Study'], ['work', 'Work'], ['business', 'Business'], ['learning', 'Learning'], ['wellness', 'Wellness'], ['family', 'Family'], ['money', 'Money']];
 const ROLES = ['WORKING_PROFESSIONAL', 'SENIOR_EXECUTIVE', 'SOFTWARE_ENGINEER', 'ENTREPRENEUR', 'RETAIL_OWNER', 'FREELANCER',
   'HOMEMAKER', 'SCHOOL_STUDENT', 'CLASS_6_STUDENT', 'CLASS_12_STUDENT', 'COLLEGE_STUDENT', 'EXAM_ASPIRANT', 'TEACHER', 'RETIRED', 'CUSTOM'];
 
@@ -75,7 +77,7 @@ export default function Settings() {
       {[...(profiles.data ?? []), { roleType: 'CUSTOM', sleepStartMin: 1320, sleepEndMin: 360, sleepTargetHours: 7 }].map((p: any) => (
         <form key={p.id ?? `new-${profiles.data?.length}`} className="panel grid" onSubmit={(e) => {
           const f = formData(e);
-          saveProfile.mutate({ name: f.name, roleType: f.roleType, primary: !!f.primary, coachingStyle: f.coachingStyle,
+          saveProfile.mutate({ areas: new FormData(e.currentTarget).getAll('area').join(','), name: f.name, roleType: f.roleType, primary: !!f.primary, coachingStyle: f.coachingStyle || null,
             sleepStartMin: toMin(f.sleepStart), sleepEndMin: toMin(f.sleepEnd), sleepTargetHours: Number(f.sleepTargetHours), id: p.id });
         }}>
           <Field label={p.id ? 'Profile' : 'New profile'}><input name="name" required defaultValue={p.name} /></Field>
@@ -83,7 +85,10 @@ export default function Settings() {
           <Field label="Sleep from"><input name="sleepStart" type="time" required defaultValue={hm(p.sleepStartMin)} /></Field>
           <Field label="Wake at"><input name="sleepEnd" type="time" required defaultValue={hm(p.sleepEndMin)} /></Field>
           <Field label="Sleep target (hours)"><input name="sleepTargetHours" type="number" step="0.5" min={4} max={14} defaultValue={p.sleepTargetHours} /></Field>
-          <Field label="Coaching style"><input name="coachingStyle" defaultValue={p.coachingStyle ?? ''} /></Field>
+          <Field label="Coaching style"><select name="coachingStyle" defaultValue={p.coachingStyle ?? ''}><option value="">Use the general setting</option>
+            {[...new Set([...STYLES, p.coachingStyle].filter(Boolean))].map((x) => <option key={x}>{x}</option>)}</select></Field>
+          {p.id && p.isPrimary && <div className="row" style={{ gridColumn: '1 / -1' }}><span className="muted">Show in the menu:</span>{AREAS.map(([id, label]) =>
+            <label key={id} className="row"><input type="checkbox" name="area" value={id} defaultChecked={!p.areas || p.areas.split(',').includes(id)} />{label}</label>)}</div>}
           <label className="row"><input type="checkbox" name="primary" defaultChecked={p.isPrimary} /> Primary</label>
           <div className="row"><button>{p.id ? 'Save' : 'Add profile'}</button>
             {p.id && !p.isPrimary && <button type="button" className="link danger" onClick={() => remove.mutate(p.id)}>Delete</button>}</div>

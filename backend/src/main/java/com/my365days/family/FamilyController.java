@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class FamilyController {
     public record Create(@NotBlank @Size(max = 80) String name, @NotBlank @Size(max = 60) String displayName) {}
     public record Join(@NotBlank @Size(max = 40) String code, @NotBlank @Size(max = 60) String displayName) {}
-    public record Invite(@NotNull Role role) {}
+    public record Invite(@NotNull Role role, boolean guardianConsent) {}
     public record ChangeRole(@NotNull Role role) {}
     public record Sharing(boolean shareAvailability) {}
 
@@ -69,10 +69,13 @@ public class FamilyController {
     public Map<String, Object> invite(@Valid @RequestBody Invite i) {
         Member me = families.member();
         FamilyService.allow(me.role() == Role.ADMIN || (me.role() == Role.PARENT && (i.role() == Role.TEEN || i.role() == Role.CHILD)));
+        if (i.role() == Role.CHILD && !i.guardianConsent())
+            throw ApiException.bad("Confirm that you are the child's parent or guardian and consent to their account");
         StringBuilder code = new StringBuilder();
         for (int n = 0; n < 12; n++) code.append(LETTERS.charAt(RANDOM.nextInt(LETTERS.length())));
         Instant expires = Instant.now().plus(7, ChronoUnit.DAYS);
-        db.update("insert into family_invite(code_hash, family_id, role, expires_at) values (?,?,?,?)", hash(code.toString()), me.familyId(), i.role(), expires);
+        db.update("insert into family_invite(code_hash, family_id, role, expires_at, guardian_consent_at) values (?,?,?,?, case when ? then now() end)",
+                hash(code.toString()), me.familyId(), i.role(), expires, i.role() == Role.CHILD);
         return Map.of("code", code.toString(), "expiresAt", expires);
     }
 
@@ -81,10 +84,13 @@ public class FamilyController {
     public void join(@Valid @RequestBody Join j) {
         if (families.find().isPresent()) throw ApiException.conflict("You are already in a family");
         String key = hash(j.code().trim().toUpperCase(Locale.ROOT));
-        var invite = db.find("select family_id, role from family_invite where code_hash = ? and used_at is null and expires_at > now() for update", key)
+        var invite = db.find("select family_id, role, guardian_consent_at from family_invite where code_hash = ? and used_at is null and expires_at > now() for update", key)
                 .orElseThrow(() -> ApiException.bad("That invitation code is not valid or has expired"));
         db.update("update family_invite set used_at = now() where code_hash = ?", key);
         add((UUID) invite.get("familyId"), Role.valueOf((String) invite.get("role")), j.displayName());
+        if ("CHILD".equals(invite.get("role")))
+            db.update("update family_member set ai_allowed = false, money_allowed = false, guardian_consent_at = ? where workspace_id = ?",
+                    invite.get("guardianConsentAt"), current.workspace());
     }
 
     @PutMapping("/members/{id}/role")

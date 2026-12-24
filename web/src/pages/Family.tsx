@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { api } from '../api';
 import { Err, Field, formData, hm, iso, nice, Page, State, toMin, useGet, useSave } from '../ui';
 import { money } from './Dashboard';
+import FamilyControls from './FamilyControls';
 
 const ROLES = ['ADMIN', 'PARENT', 'ADULT', 'TEEN', 'CHILD'];
-const KINDS = [['EVENT', 'Events'], ['TASK', 'Tasks and chores'], ['SHOPPING', 'Shopping list'], ['GOAL', 'Family goals'], ['NOTE', 'Notes']];
+const KINDS = [['EVENT', 'Events'], ['TASK', 'Tasks and chores'], ['SHOPPING', 'Shopping list'], ['GOAL', 'Family goals'], ['MEETING', 'Family meetings'], ['ACTIVITY', 'Activities'], ['MILESTONE', 'Education milestones'], ['NOTE', 'Notes']];
 const manages = (role: string) => ['ADMIN', 'PARENT', 'ADULT'].includes(role);
 
 function Join() {
@@ -42,22 +43,24 @@ function Items({ kind, title, family }: { kind: string; title: string; family: a
       <h2>{title}</h2>
       {canAdd && <form className="row" onSubmit={(e) => {
         const form = e.currentTarget, v = formData(e);
-        add.mutate({ kind, title: v.title, day: v.day, startMin: v.start ? toMin(v.start) : null, endMin: v.end ? toMin(v.end) : null, assignee: v.assignee }, { onSuccess: () => form.reset() });
+        add.mutate({ kind, title: v.title, detail: v.detail || null, repeats: v.repeats || null, day: v.day || null, startMin: v.start ? toMin(v.start) : null, endMin: v.end ? toMin(v.end) : null, assignee: v.assignee }, { onSuccess: () => form.reset() });
       }}>
         <input name="title" required aria-label={title} placeholder="Add…" />
-        {(kind === 'EVENT' || kind === 'TASK' || kind === 'GOAL') && <input type="date" name="day" required={kind === 'EVENT'} aria-label="Date" />}
-        {kind === 'EVENT' && <><input type="time" name="start" aria-label="From" /><input type="time" name="end" aria-label="To" /></>}
+        {['EVENT', 'TASK', 'GOAL', 'MEETING', 'ACTIVITY', 'MILESTONE'].includes(kind) && <input type="date" name="day" required={kind === 'EVENT'} aria-label="Date" />}
+        {(kind === 'MEETING' || kind === 'MILESTONE') && <input name="detail" placeholder={kind === 'MEETING' ? 'Agenda and decisions' : 'Details'} aria-label="Details" />}
+        {(kind === 'EVENT' || kind === 'TASK' || kind === 'ACTIVITY') && <select name="repeats" aria-label="Repeats"><option value="">Once</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option></select>}
+        {(kind === 'EVENT' || kind === 'MEETING' || kind === 'ACTIVITY') && <><input type="time" name="start" aria-label="From" /><input type="time" name="end" aria-label="To" /></>}
         {kind === 'TASK' && <select name="assignee" aria-label="Who"><option value="">Anyone</option>
           {family.members.filter((m: any) => me.role !== 'TEEN' || m.id === me.id).map((m: any) => <option key={m.id} value={m.id}>{m.displayName}</option>)}</select>}
         <button>Add</button>
       </form>}
       <Err e={add.error || change.error || del.error} />
       <ul className="list">{q.data?.map((i) => <li key={i.id} className="row">
-        {(kind === 'TASK' || kind === 'SHOPPING') && <input type="checkbox" aria-label={`Done: ${i.title}`} checked={i.done}
+        {['TASK', 'SHOPPING', 'MEETING', 'ACTIVITY', 'MILESTONE', 'EVENT'].includes(kind) && (kind === 'TASK' || kind === 'SHOPPING' || manages(me.role)) && <input type="checkbox" aria-label={`Done: ${i.title}`} checked={i.done}
           disabled={!manages(me.role) && kind === 'TASK' && i.assignee !== me.id && i.createdBy !== me.id}
           onChange={(e) => change.mutate({ id: i.id, done: e.target.checked })} />}
         <span style={{ flex: 1, textDecoration: i.done ? 'line-through' : 'none' }}>{i.title}{' '}
-          <span className="muted">{[i.day, i.startMin != null && hm(i.startMin) + (i.endMin != null ? '–' + hm(i.endMin) : ''), i.assigneeName].filter(Boolean).join(' · ')}</span></span>
+          <span className="muted">{[i.day, i.startMin != null && hm(i.startMin) + (i.endMin != null ? '–' + hm(i.endMin) : ''), i.assigneeName, i.repeats && `repeats ${i.repeats.toLowerCase()}`, i.detail].filter(Boolean).join(' · ')}</span></span>
         {kind === 'GOAL' && <label className="row">{i.progress}%<input type="range" min={0} max={100} step={5} defaultValue={i.progress} disabled={!manages(me.role)}
           onPointerUp={(e) => change.mutate({ id: i.id, progress: Number(e.currentTarget.value) })} onKeyUp={(e) => change.mutate({ id: i.id, progress: Number(e.currentTarget.value) })} /></label>}
         {(manages(me.role) || (me.role === 'TEEN' && i.createdBy === me.id)) && <button className="link danger" onClick={() => del.mutate(i.id)}>Delete</button>}
@@ -113,7 +116,7 @@ function Budget({ role }: { role: string }) {
 function Members({ family }: { family: any }) {
   const me = family.me;
   const [code, setCode] = useState<string>();
-  const invite = useSave(async (v: any) => setCode((await api('/family/invites', 'POST', v)).code));
+  const invite = useSave(async (v: any) => setCode((await api('/family/invites', 'POST', { role: v.role, guardianConsent: !!v.guardianConsent })).code));
   const role = useSave((v: any) => api(`/family/members/${v.id}/role`, 'PUT', { role: v.role }));
   const remove = useSave((id: string) => api(`/family/members/${id}`, 'DELETE'));
   const share = useSave((on: boolean) => api('/family/sharing', 'PUT', { shareAvailability: on }));
@@ -129,6 +132,7 @@ function Members({ family }: { family: any }) {
         Let the family see when I am busy (times only)</label>
       {invitable.length > 0 && <form className="row" onSubmit={(e) => invite.mutate(formData(e))}>
         <Field label="Invite as"><select name="role" defaultValue={invitable[invitable.length - 1]}>{invitable.map((r) => <option key={r} value={r}>{nice(r)}</option>)}</select></Field>
+        <label className="row"><input type="checkbox" name="guardianConsent" />For a child: I am their parent or guardian and consent to their account</label>
         <button>Create code</button></form>}
       {code && <p className="panel">Give this code to one person. It works once, for seven days: <strong>{code}</strong></p>}
       <button className="link danger" onClick={() => confirm('Leave this family space?') && leave.mutate()}>Leave family</button>
@@ -148,6 +152,7 @@ export default function Family() {
         {KINDS.map(([kind, title]) => <Items key={kind} kind={kind} title={title} family={f} />)}
         <Availability />
         {manages(f.me.role) && <Budget role={f.me.role} />}
+        {(f.me.role === 'ADMIN' || f.me.role === 'PARENT') && <FamilyControls />}
         <Members family={f} />
       </>}
     </Page>
