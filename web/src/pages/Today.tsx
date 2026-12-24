@@ -33,6 +33,16 @@ export default function Today() {
     await api(`/days/${day}/blocks/${block.id}`, 'PUT', { ...block, ...change(block) });
   });
 
+  const extend = useSave(async () => {
+    if (!current) return;
+    let id = current.id;
+    if (!q.data!.stored) {
+      const stored = await api<{ blocks: Block[] }>(`/days/${day}/materialize`, 'POST');
+      id = stored.blocks.find((b) => b.startMin === current.startMin)!.id;
+    }
+    await api(`/days/${day}/blocks/${id}/extend?minutes=15`, 'POST');
+  });
+
   const d = daily.data;
   const priorities = d ? [
     d.primaryPriority, d.sideAction,
@@ -54,7 +64,7 @@ export default function Today() {
             <button className="primary" onClick={() => act.mutate(() => ({ status: 'IN_PROGRESS' }))}>Start</button>
             <button onClick={() => act.mutate((b) => ({ status: 'COMPLETE', actualMin: b.endMin - b.startMin }))}>Complete</button>
             <button onClick={() => act.mutate(() => ({ status: 'SKIPPED', actualMin: 0 }))}>Skip</button>
-            <button onClick={() => act.mutate((b) => ({ endMin: b.endMin + 15 }))}>Extend 15 min</button>
+            <button onClick={() => extend.mutate()}>Extend 15 min</button>
             <Link to="/focus">Focus on this</Link>
             {current.status && <span className="tag">{current.status.toLowerCase().replace('_', ' ')}</span>}
           </div>
@@ -65,7 +75,7 @@ export default function Today() {
             <input name="note" required placeholder="Note or evidence" aria-label="Note or evidence" />
             <button>Add note</button>
           </form>
-          <Err e={act.error} />
+          <Err e={act.error || extend.error} />
         </> : <p className="muted">Nothing is scheduled right now.</p>}
         {next && <p className="muted">Next at {hm(next.startMin)}: {next.activity}</p>}
       </section>

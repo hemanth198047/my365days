@@ -64,6 +64,30 @@ public class DayController {
                   locked=?, task_id=? where id=? and workspace_id=? and day=?""", values(ws, b, id, day)));
     }
 
+    /** Lengthens a block by taking time from the one after it. Never takes sleep, fixed or recorded time. */
+    @PostMapping("/blocks/{id}/extend")
+    @Transactional
+    public void extend(@PathVariable LocalDate day, @PathVariable UUID id, @RequestParam @Min(5) @Max(120) int minutes) {
+        if (minutes < 5 || minutes > 120) throw ApiException.bad("Extend by 5 to 120 minutes");
+        UUID ws = current.workspace();
+        var block = db.one("select end_min from time_block where id = ? and workspace_id = ? and day = ? for update", id, ws, day);
+        int end = (Integer) block.get("endMin"), newEnd = end + minutes;
+        if (newEnd > 2880) throw ApiException.bad("A block cannot run that long");
+        // Positions are minutes from this day's midnight, so the next day's blocks are offset by 1440.
+        var inTheWay = db.rows("""
+                select id, activity, category, locked, status, (day - ?::date) * 1440 + start_min as s, (day - ?::date) * 1440 + end_min as e
+                from time_block where workspace_id = ? and id <> ? and day between ? and ?
+                  and (day - ?::date) * 1440 + start_min < ? and (day - ?::date) * 1440 + end_min > ?""",
+                day, day, ws, id, day, day.plusDays(1), day, newEnd, day, end);
+        for (var b : inTheWay) {
+            boolean movable = !Boolean.TRUE.equals(b.get("locked")) && b.get("status") == null
+                    && !Category.isSleep((String) b.get("category")) && ((Number) b.get("e")).intValue() > newEnd;
+            if (!movable) throw ApiException.conflict("Cannot extend into: " + b.get("activity"));
+            db.update("update time_block set start_min = start_min + ? where id = ?", newEnd - ((Number) b.get("s")).intValue(), b.get("id"));
+        }
+        db.update("update time_block set end_min = ? where id = ?", newEnd, id);
+    }
+
     @DeleteMapping("/blocks/{id}")
     public void delete(@PathVariable LocalDate day, @PathVariable UUID id) {
         if (db.update("delete from time_block where id = ? and workspace_id = ? and day = ? and status is null",
