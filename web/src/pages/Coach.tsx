@@ -12,7 +12,7 @@ const STYLES = ['Friendly companion', 'Professional mentor', 'Student study part
 
 function Chat({ configured }: { configured: boolean }) {
   const q = useGet<any[]>('/ai/messages');
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => new URLSearchParams(window.location.search).get('ask') ?? '');
   const send = useSave(async (message: string) => { await api('/ai/chat', 'POST', { message }); setText(''); });
   const clear = useSave(() => api('/ai/messages', 'DELETE'));
   return (

@@ -57,10 +57,13 @@ public class ViewController {
         var sleep = db.one("""
                 select count(*)::int as n, count(*) filter (where sleep_hours >= 7)::int as good from daily_plan
                 where workspace_id = ? and sleep_hours is not null and day between ? and ?""", ws, from, today);
-        return List.of(
+        // Days marked as rest or leave are not held against consistency.
+        int off = (Integer) db.one("select count(*)::int as n from daily_plan where workspace_id = ? and status = 'REST' and day between ? and ?",
+                ws, from, today).get("n");
+        var all = List.of(
                 score("Execution", ratio(((Number) blocks.get("done")).doubleValue(), (Integer) blocks.get("recorded")),
                         "Completed blocks (partial counts half) out of those you recorded"),
-                score("Consistency", active == 0 ? null : ratio(active, 28), "Days with something recorded, out of the last 28"),
+                score("Consistency", active == 0 ? null : ratio(active, Math.max(1, 28 - off)), "Days with something recorded, out of the last 28, not counting rest days"),
                 score("Focus", ratio((Integer) focus.get("done"), (Integer) focus.get("n")), "Focus sessions finished as completed"),
                 score("Learning", ratio(((Number) blocks.get("learnDone")).doubleValue(), (Integer) blocks.get("learnPlanned")),
                         "Learning blocks done out of those on saved days"),
@@ -68,6 +71,23 @@ public class ViewController {
                         "Average progress of your open goals"),
                 score("Rest and balance", ratio((Integer) sleep.get("good"), (Integer) sleep.get("n")),
                         "Logged nights with at least 7 hours of sleep"));
+        var chosen = db.rows("select name, shown, target from score_setting where workspace_id = ?", ws);
+        for (var s : all) chosen.stream().filter(c -> c.get("name").equals(s.get("name"))).findFirst().ifPresent(c -> {
+            s.put("shown", c.get("shown"));
+            s.put("target", c.get("target"));
+        });
+        return all;
+    }
+
+    public record ScoreSetting(@jakarta.validation.constraints.Pattern(regexp = "Execution|Consistency|Focus|Learning|Goal progress|Rest and balance") String name,
+                               boolean shown, @jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(100) Integer target) {}
+
+    @PutMapping("/scores")
+    public void setting(@jakarta.validation.Valid @RequestBody ScoreSetting s) {
+        db.update("""
+                insert into score_setting(workspace_id, name, shown, target) values (?,?,?,?)
+                on conflict (workspace_id, name) do update set shown = excluded.shown, target = excluded.target""",
+                current.workspace(), s.name(), s.shown(), s.target());
     }
 
     static Integer ratio(double part, double whole) {
@@ -79,6 +99,8 @@ public class ViewController {
         m.put("name", name);
         m.put("value", value);
         m.put("basis", basis);
+        m.put("shown", true);
+        m.put("target", null);
         return m;
     }
 

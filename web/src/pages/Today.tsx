@@ -1,4 +1,6 @@
 import FirstRun from './FirstRun';
+import BlockActions from './BlockActions';
+import TodayMore from './TodayMore';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
@@ -72,6 +74,7 @@ export default function Today() {
             <button>Add note</button>
           </form>
           <Err e={act.error || extend.error} />
+          <BlockActions key={current.startMin} day={day} block={current} stored={q.data!.stored} />
         </> : <p className="muted">Nothing is scheduled right now.</p>}
         {next && <p className="muted">Next at {hm(next.startMin)}: {next.activity}</p>}
       </section>
@@ -88,6 +91,7 @@ export default function Today() {
           <Link to="/tasks">All tasks</Link>
         </section>
       </div>
+      <TodayMore day={day} blocks={blocks} money={d?.money ?? []} daily={d} />
       <h2>Timeline</h2>
       <Timeline day={day} nowMin={min} />
     </Page>

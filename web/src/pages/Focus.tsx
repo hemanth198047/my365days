@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { Err, Field, formData, Page, State, useGet, useSave } from '../ui';
 import { useNow } from './Today';
+import { playSound, Sound, stopSound } from '../sounds';
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
@@ -37,6 +38,7 @@ export default function Focus() {
   const start = useSave((v: any) => api('/focus', 'POST', v));
   const act = useSave(({ path, body }: { path: string; body?: unknown }) => api(`/focus/${path}`, 'POST', body));
   const now = useNow(500);
+  useEffect(() => stopSound, []);
   const s = active.data?.session;
   // Elapsed time comes from the server's timestamps, plus the time since that answer arrived.
   const elapsed = s ? s.elapsedSeconds + (s.pausedAt ? 0 : Math.max(0, Math.floor((now.getTime() - active.dataUpdatedAt) / 1000))) : 0;
@@ -84,6 +86,8 @@ export default function Focus() {
           <button className="primary">Start</button>
         </form>
       )}
+      <label className="row">Background sound <select defaultValue="" onChange={(e) => (e.target.value ? playSound(e.target.value as Sound) : stopSound())}>
+        <option value="">Off</option><option value="brown">Deep (brown noise)</option><option value="pink">Soft (pink noise)</option><option value="white">Bright (white noise)</option></select></label>
       {!s && <Break />}
       <Err e={start.error || act.error} />
       {history.data && <>

@@ -1,4 +1,5 @@
 import Templates from './Templates';
+import DayTypes from './DayTypes';
 import RoutineShare from './RoutineShare';
 import { useState } from 'react';
 import { api } from '../api';
@@ -31,6 +32,7 @@ export default function Routines() {
           {q.data?.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.variant})</option>)}</select></Field>
         <button>Apply</button>{override.isSuccess && <span role="status">Saved</span>}
       </form>
+      <DayTypes routines={q.data ?? []} />
       {names.map((name) => {
         const variants = q.data!.filter((r) => r.name === name);
         const active = variants.some((v) => v.active);

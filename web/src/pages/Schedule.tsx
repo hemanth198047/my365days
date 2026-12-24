@@ -1,6 +1,7 @@
 import DayGrid from './DayGrid';
 import Years from './Years';
 import Periods from './Periods';
+import ListView from './ListView';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addDays, hm, iso, Page, State, tone, useGet } from '../ui';
@@ -10,7 +11,7 @@ const label = (day: string) => new Date(day + 'T12:00').toLocaleDateString(undef
 const mark: Record<string, string> = { COMPLETE: '✓ ', PARTIAL: '◐ ', SKIPPED: '✕ ', IN_PROGRESS: '▶ ' };
 const asleep = (b: any) => b.category.toLowerCase().startsWith('sleep');
 
-type View = 'day' | 'week' | 'month' | 'agenda' | 'quarter' | 'half' | 'years';
+type View = 'day' | 'week' | 'month' | 'agenda' | 'list' | 'quarter' | 'half' | 'years';
 
 export default function Schedule() {
   const [view, setView] = useState<View>('week');
@@ -24,7 +25,7 @@ export default function Schedule() {
   const step = (n: number) => setDay(months ? iso(new Date(d.getFullYear(), d.getMonth() + n * months, 1)) : addDays(day, n * (view === 'week' ? 7 : 14)));
   return (
     <Page title="Schedule" actions={<>
-      {(['day', 'week', 'month', 'agenda', 'quarter', 'half', 'years'] as View[]).map((v) => <button key={v} className={v === view ? 'primary' : ''} aria-pressed={v === view} onClick={() => setView(v)}>{v}</button>)}
+      {(['day', 'week', 'month', 'agenda', 'list', 'quarter', 'half', 'years'] as View[]).map((v) => <button key={v} className={v === view ? 'primary' : ''} aria-pressed={v === view} onClick={() => setView(v)}>{v}</button>)}
       <button onClick={() => step(-1)} aria-label="Earlier">‹</button>
       <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} aria-label="Date" />
       <button onClick={() => step(1)} aria-label="Later">›</button>
@@ -32,6 +33,7 @@ export default function Schedule() {
       <State q={q} />
       {view === 'day' && <DayGrid day={day} />}
       {(view === 'quarter' || view === 'half') && <Periods day={day} months={view === 'quarter' ? 3 : 6} />}
+      {view === 'list' && <ListView days={q.data ?? []} />}
       {view === 'years' && <Years from={d.getFullYear()} />}
       {view === 'week' && <div className="week">{q.data?.map((x) => <section key={x.day}>
         <Link to={`/plan?day=${x.day}`}><strong>{label(x.day)}</strong></Link>
