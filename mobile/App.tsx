@@ -10,6 +10,7 @@ import SignIn from './src/screens/SignIn';
 import Today from './src/screens/Today';
 import Coach from './src/screens/Coach';
 import { DailyLog, Money, Reviews } from './src/screens/Journal';
+import Plan from './src/screens/Plan';
 import Records from './src/screens/Records';
 import Schedule from './src/screens/Schedule';
 import Settings from './src/screens/Settings';
@@ -18,6 +19,7 @@ import { Button, colors, Screen } from './src/ui';
 const TABS = ['Today', 'Schedule', 'Tasks', 'Family', 'More'] as const;
 
 const MORE: [string, () => ReactNode][] = [
+  ['Plan my week', () => <Plan />],
   ['Focus timer', () => <Focus />],
   ['Goals', () => <Goals />],
   ['Habits', () => <Habits />],

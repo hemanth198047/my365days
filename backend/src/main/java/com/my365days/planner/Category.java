@@ -5,7 +5,7 @@ import java.util.Locale;
 
 /** Classifies a block's free-text category. A heuristic: mixed blocks such as "Lunch / self-learning" count half. */
 public final class Category {
-    private static final String[] WORK = {"official", "second income", "software", "learn", "study", "school", "shop", "store", "business", "work"};
+    private static final String[] WORK = {"official", "second income", "software", "learn", "study", "school", "shop", "store", "business", "work", "planned task"};
     private static final String[] NOT_WORK = {"lunch", "meal", "dinner"};
     private static final String[] FLEXIBLE = {"buffer", "leisure", "recreation", "unallocated", "free"};
 

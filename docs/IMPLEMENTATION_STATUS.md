@@ -1,6 +1,6 @@
 # Status
 2026-12-24: every web page was loaded once in headless Chromium at desktop and phone width with no script errors. Buttons and forms were not exercised.
-"Coded" means it compiles/builds. No automated tests exist yet; full testing is scheduled at the end.
+"Coded" means it compiles/builds. Automated tests exist only for the schedule builder and routine generator; full testing is scheduled at the end.
 
 | ID | Feature | Status | Backend | Web | Mobile app | Known limits |
 |---|---|---|---|---|---|---|
@@ -155,9 +155,19 @@
 | F149 | Mobile settings and password change | Bundles | yes | yes | yes |  |
 | F150 | Mobile push registration and store build profiles | Coded | yes | yes | yes | needs Expo project id, store accounts and a device |
 | F151 | Mobile focus timer with end notification | Bundles | yes | yes | yes | not run on a device |
+| F152 | Guided setup questions | Browser checked | yes | yes | no | web only |
+| F153 | Setup conversation with AI | Stub checked | yes | yes | no | never tried with a real model |
+| F154 | Routine generated from answers | Unit tested; browser checked | yes | yes | no | one weekday and one other-day shape |
+| F155 | Sleep, long-day and goal-hours warnings | API checked | yes | yes | no |  |
+| F156 | Schedule builder | Unit tested; API and browser checked | yes | yes | yes | fixed rules; up to 28 days and 200 tasks |
+| F157 | Approve, discard and undo a built schedule | API checked | yes | yes | yes | whole proposal only |
+| F158 | Planning limits and rest days | API checked | yes | yes | no |  |
+| F159 | Weekly sessions for goals and earliest task dates | API checked | yes | yes | no | session names are generic until renamed |
+| F160 | AI and template plans lead into daily blocks | Template API checked; AI stub checked | yes | yes | no |  |
+| F161 | Open-time check on goal breakdown | API checked | yes | yes | no | compares hours only |
 
 ## Still to do
-**Testing and hardening:** automated tests, authorization tests, security review, using every screen, PowerShell scripts, a device run of the mobile app.
+**Testing and hardening:** more automated tests, authorization tests, security review, using every screen, PowerShell scripts, a device run of the mobile app.
 
 **Needs your accounts or keys to finish and check:** a real AI provider, mail service, Razorpay, Google, Microsoft, Todoist and Notion apps, Expo project, app store accounts.
 

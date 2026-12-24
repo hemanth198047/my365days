@@ -213,6 +213,15 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | POST | `/api/notifications/targets` |
 | POST | `/api/notifications/targets/remove` |
 
+## Onboarding
+
+| Method | Path |
+|---|---|
+| GET | `/api/onboarding` |
+| POST | `/api/onboarding/chat` |
+| POST | `/api/onboarding/preview` |
+| POST | `/api/onboarding/apply` |
+
 ## Day
 
 | Method | Path |
@@ -231,6 +240,14 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | Method | Path |
 |---|---|
 | GET | `/api/analytics/load` |
+
+## Planner
+
+| Method | Path |
+|---|---|
+| GET | `/api/planner/preferences` |
+| PUT | `/api/planner/preferences` |
+| POST | `/api/planner/build` |
 
 ## Profile
 

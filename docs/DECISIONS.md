@@ -13,3 +13,4 @@
 12. **No simulated commerce or integrations**: limits are enforced server-side when `BILLING_ENFORCE` is on, plans are set by an operator, and other services are shown as not connected. (Replaced by 13 and 14.)
 13. **Payment links, not stored cards**: Razorpay hosts payment; a plan changes only on a signed webhook. One-off periods, no auto-renewal.
 14. **Connections import one way**: read-only, tokens encrypted, never presented as working until configured.
+15. **Schedules are built by fixed rules, not by a model**: the same inputs give the same blocks, limits are guaranteed, and it works without AI. Results are proposals that reuse replan approve and undo.

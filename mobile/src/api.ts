@@ -122,6 +122,15 @@ export async function change(path: string, method: 'POST' | 'PUT' | 'PATCH' | 'D
   return 'sent';
 }
 
+/** A request whose answer is needed now, so it is not queued when offline. */
+export async function request<T = any>(path: string, data?: unknown): Promise<T> {
+  const r = await send(path, 'POST', data === undefined ? undefined : JSON.stringify(data), newKey()).catch(() => null);
+  if (!r) throw new Error('You are offline');
+  if (!r.ok) throw new Error(await errorText(r));
+  const text = await r.text();
+  return (text ? JSON.parse(text) : null) as T;
+}
+
 let flushing = false;
 export async function flush() {
   if (flushing) return;

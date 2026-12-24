@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { Dictate, ReadAloud } from '../voice';
+import { ScheduleBuilder } from './Builder';
 import { Err, Field, formData, Page, State, useGet, useSave } from '../ui';
 
 const PROMPTS = ['What should I do today?', 'What should I do in the next 30 minutes?', 'Which goals am I neglecting?',
@@ -33,12 +34,14 @@ function Breakdown({ configured }: { configured: boolean }) {
   const goals = useGet<any[]>('/goals');
   const [proposal, setProposal] = useState<any>(null);
   const [skip, setSkip] = useState<Set<string>>(new Set());
-  const make = useSave(async (v: any) => { setProposal(await api('/ai/decompose', 'POST', v)); setSkip(new Set()); });
+  const make = useSave(async (v: any) => { setProposal({ ...(await api('/ai/decompose', 'POST', v)), goalId: v.goalId }); setSkip(new Set()); setAdded(''); });
   const approve = useSave(async () => {
     const p = proposal.plan;
     await api(`/ai/proposals/${proposal.id}/approve`, 'POST', { ...p, goals: p.goals.filter((_: any, i: number) => !skip.has('g' + i)), tasks: p.tasks.filter((_: any, i: number) => !skip.has('t' + i)) });
+    setAdded(p.tasks.length ? proposal.goalId : '');
     setProposal(null);
   });
+  const [added, setAdded] = useState('');
   const toggle = (k: string) => { const next = new Set(skip); next.has(k) ? next.delete(k) : next.add(k); setSkip(next); };
   return (
     <>
@@ -54,6 +57,7 @@ function Breakdown({ configured }: { configured: boolean }) {
         <button className="primary" disabled={make.isPending}>Propose plan</button>
       </form>
       <Err e={make.error || approve.error} />
+      {added && <><h2>Put these tasks into your days</h2><ScheduleBuilder goalId={added} /></>}
       {proposal && <section className="panel">
         <p>{proposal.plan.summary}</p>
         {[...proposal.plan.assumptions, ...proposal.plan.risks].map((r: string) => <p key={r} className="warn">{r}</p>)}

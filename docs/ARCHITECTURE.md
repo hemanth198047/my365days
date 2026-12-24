@@ -13,7 +13,7 @@ One deployable API (modular monolith). Packages under `com.my365days`:
 |---|---|
 | core | security, errors, database helper, rate limit, idempotent resend |
 | auth, profile, account | accounts, roles, reminders, export and deletion |
-| goal, task, routine, planner, replan | planning |
+| goal, task, routine, planner, replan, onboarding | planning, schedule builder, first-run setup |
 | daily, review, finance, focus, views | recording and looking back |
 | family, modules | family space; student, work, business, learning, wellness records |
 | ai | providers, consent, coach, proposals |

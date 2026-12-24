@@ -13,7 +13,7 @@ PostgreSQL 16, managed by Flyway (`backend/src/main/resources/db/migration`). Th
 ## Retention
 Data is kept until the user deletes it or the account. Expired sign-in states are removed on the next connection attempt. Backups are the operator's job and keep deleted data until they expire.
 
-## Tables (46)
+## Tables (47)
 
 ### ai_memory
 
@@ -55,8 +55,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | plan | jsonb | no |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (goal_id) REFERENCES goal(id) ON DELETE CASCADE
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### ai_settings
 
@@ -271,9 +271,9 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | created_at | timestamp with time zone | no |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (family_id) REFERENCES family(id) ON DELETE CASCADE
 - FOREIGN KEY (assignee) REFERENCES family_member(id) ON DELETE SET NULL
 - FOREIGN KEY (created_by) REFERENCES family_member(id) ON DELETE SET NULL
+- FOREIGN KEY (family_id) REFERENCES family(id) ON DELETE CASCADE
 
 ### family_member
 
@@ -307,8 +307,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | family_id | uuid | yes |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (family_id) REFERENCES family(id) ON DELETE SET NULL
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### financial_target
 
@@ -341,8 +341,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | notes | text | yes |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (task_id) REFERENCES task(id) ON DELETE SET NULL
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### focus_step
 
@@ -380,8 +380,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | updated_at | timestamp with time zone | no |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (parent_id) REFERENCES goal(id) ON DELETE SET NULL
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### goal_dependency
 
@@ -391,8 +391,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | depends_on_id | uuid | no |
 
 - PRIMARY KEY (goal_id, depends_on_id)
-- FOREIGN KEY (goal_id) REFERENCES goal(id) ON DELETE CASCADE
 - FOREIGN KEY (depends_on_id) REFERENCES goal(id) ON DELETE CASCADE
+- FOREIGN KEY (goal_id) REFERENCES goal(id) ON DELETE CASCADE
 
 ### idempotency_key
 
@@ -433,8 +433,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | created_at | timestamp with time zone | no |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (parent_id) REFERENCES module_record(id) ON DELETE SET NULL
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### oauth_state
 
@@ -513,6 +513,23 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | day | date | no |
 
 - PRIMARY KEY (workspace_id, day)
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
+
+### planning_preference
+
+| Column | Type | Null |
+|---|---|---|
+| workspace_id | uuid | no |
+| day_start | integer | no |
+| day_end | integer | no |
+| max_minutes | integer | no |
+| session_minutes | integer | no |
+| break_minutes | integer | no |
+| rest_days | integer | no |
+| peak | text | no |
+| onboarded_at | timestamp with time zone | yes |
+
+- PRIMARY KEY (workspace_id)
 - FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### profile
@@ -603,8 +620,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | routine_id | uuid | no |
 
 - PRIMARY KEY (workspace_id, day)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (routine_id) REFERENCES routine(id) ON DELETE CASCADE
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### routine_template
 
@@ -639,10 +656,11 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | evidence | text | yes |
 | created_at | timestamp with time zone | no |
 | updated_at | timestamp with time zone | no |
+| start_date | date | yes |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (goal_id) REFERENCES goal(id) ON DELETE SET NULL
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### template_report
 
@@ -675,8 +693,8 @@ Data is kept until the user deletes it or the account. Expired sign-in states ar
 | task_id | uuid | yes |
 
 - PRIMARY KEY (id)
-- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 - FOREIGN KEY (task_id) REFERENCES task(id) ON DELETE SET NULL
+- FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE CASCADE
 
 ### weekly_review
 

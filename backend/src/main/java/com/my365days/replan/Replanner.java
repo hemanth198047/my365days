@@ -47,7 +47,7 @@ public final class Replanner {
             todays.remove(b);
             if (b.startMin() < start) todays.add(b.at(b.startMin(), start));
             if (b.endMin() > end) todays.add(b.at(end, b.endMin()));
-            if (Category.workMinutes(b.category(), 60) > 0) displaced.add(new Piece(b, overlap));
+            if (b.taskId() != null || Category.workMinutes(b.category(), 60) > 0) displaced.add(new Piece(b, overlap));
             else why.add("'" + b.activity() + "' is shortened by " + overlap + " minutes and not moved.");
         }
         todays.add(new Block(UUID.randomUUID(), start, end, "Unplanned event", title, null, null, null, true, "REPLAN", null));

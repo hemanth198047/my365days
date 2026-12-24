@@ -1,5 +1,7 @@
 import { ReactElement } from 'react';
 import Today from './pages/Today';
+import Start from './pages/Start';
+import Builder from './pages/Builder';
 import Daily from './pages/Daily';
 import Import from './pages/Import';
 import Dashboard from './pages/Dashboard';
@@ -25,6 +27,8 @@ import Settings from './pages/Settings';
 
 export const routes: { path: string; label: string; element: ReactElement }[] = [
   { path: '/today', label: 'Today', element: <Today /> },
+  { path: '/start', label: 'Get started', element: <Start /> },
+  { path: '/build', label: 'Build schedule', element: <Builder /> },
   { path: '/daily', label: 'Daily log', element: <Daily /> },
   { path: '/plan', label: 'Plan', element: <Day /> },
   { path: '/schedule', label: 'Schedule', element: <Schedule /> },

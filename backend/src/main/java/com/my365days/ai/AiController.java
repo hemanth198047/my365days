@@ -24,9 +24,11 @@ public class AiController {
     private final Current current;
     private final AiService ai;
     private final LlmClient llm;
+    private final com.my365days.planner.PlannerController planner;
     private final ObjectMapper json;
 
-    AiController(Db db, Current current, AiService ai, LlmClient llm, ObjectMapper json) {
+    AiController(Db db, Current current, AiService ai, LlmClient llm, ObjectMapper json, com.my365days.planner.PlannerController planner) {
+        this.planner = planner;
         this.db = db;
         this.current = current;
         this.ai = ai;
@@ -110,16 +112,16 @@ public class AiController {
     public Map<String, Object> decompose(@Valid @RequestBody Decompose d) {
         UUID ws = current.workspace();
         var goal = db.one("select title, description, success_criteria, constraint_note, start_date, due_date from goal where id=? and workspace_id=?", d.goalId(), ws);
-        LocalDate from = goal.get("startDate") != null ? (LocalDate) goal.get("startDate") : LocalDate.now();
-        LocalDate to = goal.get("dueDate") != null ? (LocalDate) goal.get("dueDate") : from.plusYears(1).minusDays(1);
+        LocalDate from = goal.get("startDate") != null && ((LocalDate) goal.get("startDate")).isAfter(LocalDate.now()) ? (LocalDate) goal.get("startDate") : LocalDate.now();
+        LocalDate to = goal.get("dueDate") != null && !((LocalDate) goal.get("dueDate")).isBefore(from) ? (LocalDate) goal.get("dueDate") : from.plusYears(1).minusDays(1);
         PlanProposal plan;
         if (d.useAi()) {
             String ask = """
                     Break this goal into steps and first actions. Reply with JSON only:
                     {"summary": "...", "assumptions": ["..."], "risks": ["..."],
                      "goals": [{"level": "QUARTER|MONTH|WEEK", "title": "...", "successCriteria": "...", "startDate": "YYYY-MM-DD", "dueDate": "YYYY-MM-DD"}],
-                     "tasks": [{"title": "...", "dueDate": "YYYY-MM-DD", "estimateMin": 45}]}
-                    All dates must be between %s and %s. At most 24 goals and 20 tasks. Include rest and contingency time. Say in "risks" if the hours look too few or too many.
+                     "tasks": [{"title": "...", "startDate": "YYYY-MM-DD", "dueDate": "YYYY-MM-DD", "estimateMin": 45}]}
+                    All dates must be between %s and %s. At most 24 goals and 40 tasks. Tasks are the actions for the first four weeks: each one specific, startable in one sitting, and together about hoursPerWeek hours a week. Include rest and contingency time. Say in "risks" if the hours look too few or too many.
                     <records>
                     goal=%s; details=%s; success=%s; constraints=%s %s; hoursPerWeek=%s
                     </records>""".formatted(from, to, safe(goal.get("title")), safe(goal.get("description")), safe(goal.get("successCriteria")),
@@ -128,6 +130,13 @@ public class AiController {
             plan = PlanProposal.parse(reply, json, from, to);
         } else {
             plan = PlanProposal.template((String) goal.get("title"), from, to, d.hoursPerWeek());
+        }
+        // Checked by calculation, not by the model: how much open time the schedule actually has.
+        double open = planner.weeklyCapacity(ws, from) / 60.0;
+        if (d.hoursPerWeek() > open) {
+            List<String> risks = new ArrayList<>(plan.risks());
+            risks.add(0, "You asked for %.1f hours a week, but your schedule has about %.1f open. Free some time or lower the hours.".formatted(d.hoursPerWeek(), open));
+            plan = new PlanProposal(plan.summary(), plan.assumptions(), risks, plan.goals(), plan.tasks());
         }
         UUID id = UUID.randomUUID();
         try {
@@ -146,7 +155,7 @@ public class AiController {
         UUID ws = current.workspace();
         var row = db.one("select goal_id from ai_proposal where id=? and workspace_id=? and status='PROPOSED' for update", id, ws);
         UUID parent = (UUID) row.get("goalId");
-        if (chosen.goals() == null || chosen.tasks() == null || chosen.goals().size() > 40 || chosen.tasks().size() > 40)
+        if (chosen.goals() == null || chosen.tasks() == null || chosen.goals().size() > 40 || chosen.tasks().size() > 60)
             throw ApiException.bad("Invalid selection");
         for (var g : chosen.goals()) {
             if (!List.of("HALF_YEAR", "QUARTER", "MONTH", "WEEK").contains(g.level()) || g.title() == null || g.title().isBlank() || g.title().length() > 200)
@@ -156,8 +165,9 @@ public class AiController {
         }
         for (var t : chosen.tasks()) {
             if (t.title() == null || t.title().isBlank() || t.title().length() > 300) throw ApiException.bad("Invalid task");
-            db.update("insert into task(id, workspace_id, goal_id, title, due_date, estimate_min) values (?,?,?,?,?,?)",
-                    UUID.randomUUID(), ws, parent, t.title(), t.dueDate(), t.estimateMin());
+            if (t.estimateMin() != null && (t.estimateMin() < 5 || t.estimateMin() > 480)) throw ApiException.bad("Invalid task");
+            db.update("insert into task(id, workspace_id, goal_id, title, start_date, due_date, estimate_min) values (?,?,?,?,?,?,?)",
+                    UUID.randomUUID(), ws, parent, t.title(), t.startDate(), t.dueDate(), t.estimateMin());
         }
         db.update("update ai_proposal set status='APPROVED' where id=?", id);
         return Map.of("goals", chosen.goals().size(), "tasks", chosen.tasks().size());

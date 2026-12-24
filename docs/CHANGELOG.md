@@ -16,3 +16,4 @@ No version has been released.
 - Razorpay payments and service connections (F121-F130).
 - Day grid, multi-year view, voice, template library (F131-F140).
 - Remaining mobile screens and focus timer (F141-F151).
+- Guided setup, schedule builder and daily blocks from goal plans (F152-F161).

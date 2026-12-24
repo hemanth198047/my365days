@@ -1,6 +1,6 @@
 # Test report
 
-**Formal testing has not started.** There are no automated tests in the repository.
+**Formal testing has not started.** The only automated tests are unit tests for the schedule builder and routine generator (`mvn test`).
 
 ## What has been checked so far
 - CI builds the backend, web app, mobile type check and Docker images.

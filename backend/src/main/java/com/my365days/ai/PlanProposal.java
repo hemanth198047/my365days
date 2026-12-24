@@ -10,7 +10,23 @@ import org.springframework.http.HttpStatus;
 /** A goal breakdown awaiting approval, whether it came from a model or from the built-in template. */
 public record PlanProposal(String summary, List<String> assumptions, List<String> risks, List<Step> goals, List<Todo> tasks) {
     public record Step(String level, String title, String successCriteria, LocalDate startDate, LocalDate dueDate) {}
-    public record Todo(String title, LocalDate dueDate, Integer estimateMin) {}
+    public record Todo(String title, LocalDate startDate, LocalDate dueDate, Integer estimateMin) {}
+
+    /** Working sessions for the next four weeks that add up to the weekly hours, at most eight a week and 32 in all. */
+    public static List<Todo> sessions(String title, LocalDate from, LocalDate to, double hoursPerWeek) {
+        int weekly = (int) Math.round(hoursPerWeek * 60);
+        int count = Math.min(8, Math.max(1, (int) Math.ceil(weekly / 90.0)));
+        int each = Math.max(15, Math.min(480, weekly / count / 5 * 5));
+        String name = title.length() > 120 ? title.substring(0, 120) : title;
+        List<Todo> out = new ArrayList<>();
+        for (int week = 0; week < 4; week++) {
+            LocalDate start = from.plusWeeks(week);
+            if (start.isAfter(to)) break;
+            for (int i = 1; i <= count; i++)
+                out.add(new Todo("%s: week %d, session %d".formatted(name, week + 1, i), start, earlier(start.plusDays(6), to), each));
+        }
+        return out;
+    }
 
     /** Model output is untrusted: reject anything outside the expected shape, dates or size. */
     public static PlanProposal parse(String reply, ObjectMapper json, LocalDate from, LocalDate to) {
@@ -22,7 +38,7 @@ public record PlanProposal(String summary, List<String> assumptions, List<String
         } catch (Exception e) {
             throw invalid();
         }
-        if (p.goals() == null || p.goals().isEmpty() || p.goals().size() > 40 || p.tasks() == null || p.tasks().size() > 40) throw invalid();
+        if (p.goals() == null || p.goals().isEmpty() || p.goals().size() > 40 || p.tasks() == null || p.tasks().size() > 60) throw invalid();
         for (Step s : p.goals())
             if (s == null || !List.of("HALF_YEAR", "QUARTER", "MONTH", "WEEK").contains(s.level()) || bad(s.title(), 200)
                     || (s.successCriteria() != null && s.successCriteria().length() > 2000) || outside(s.startDate(), from, to)
@@ -30,6 +46,7 @@ public record PlanProposal(String summary, List<String> assumptions, List<String
                 throw invalid();
         for (Todo t : p.tasks())
             if (t == null || bad(t.title(), 200) || outside(t.dueDate(), from, to)
+                    || (t.startDate() != null && (outside(t.startDate(), from, to) || t.startDate().isAfter(t.dueDate())))
                     || (t.estimateMin() != null && (t.estimateMin() < 5 || t.estimateMin() > 480)))
                 throw invalid();
         return new PlanProposal(p.summary(), Objects.requireNonNullElse(p.assumptions(), List.of()),
@@ -54,7 +71,8 @@ public record PlanProposal(String summary, List<String> assumptions, List<String
                 "Name the biggest risk and one way to test it", "Block your first working sessions in the calendar", "Review progress and adjust next week"};
         for (int i = 0; i < first.length; i++)
             tasks.add(new Todo(first[i] + " (" + (shortTitle.length() > 60 ? shortTitle.substring(0, 60) : shortTitle) + ")",
-                    earlier(from.plusDays(i + (i == 4 ? 2 : 0)), to), 45));
+                    from, earlier(from.plusDays(6), to), 45));
+        tasks.addAll(sessions(title, from, to, hoursPerWeek));
         return new PlanProposal("Template breakdown: an even split of the period. Rename each step with a specific result.",
                 List.of("About %.1f hours a week are available for this goal".formatted(hoursPerWeek)),
                 List.of("A template cannot judge feasibility; check your workload on the Calendar page"), steps, tasks);

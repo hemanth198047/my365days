@@ -1,3 +1,4 @@
+import FirstRun from './FirstRun';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
@@ -48,6 +49,7 @@ export default function Today() {
   return (
     <Page title={`${greeting}${me.data ? ', ' + me.data.displayName : ''}`}
       actions={<span className="muted">{now.toLocaleString(undefined, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>}>
+      <FirstRun />
       <State q={q} />
       <section className="panel" aria-live="polite">
         {current ? <>
