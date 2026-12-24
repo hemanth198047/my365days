@@ -15,7 +15,7 @@ import Records from './src/screens/Records';
 import Schedule from './src/screens/Schedule';
 import Settings from './src/screens/Settings';
 import Insights from './src/screens/Insights';
-import Upgrade from './src/screens/Upgrade';
+import Upgrade, { syncPurchases } from './src/screens/Upgrade';
 import { Button, colors, Screen } from './src/ui';
 
 /** Areas the primary role has switched off are left out of the menu, as on the web. */
@@ -52,6 +52,7 @@ export default function App() {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (tab === 'More' && page) { setPage(''); return true; } return false; });
     return () => sub.remove();
   }, [tab, page]);
+  useEffect(() => { if (signedIn) syncPurchases(); }, [signedIn]);
   const [areas, setAreas] = useState<string[]>();
   useEffect(() => {
     if (signedIn && tab === 'More' && !page) get<any[]>('/profiles').then((r) => setAreas(r.data.find((p) => p.isPrimary)?.areas?.split(',')), () => {});

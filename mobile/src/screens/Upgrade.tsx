@@ -1,7 +1,7 @@
 import type { Purchase } from 'expo-iap';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { request } from '../api';
+import { get, request } from '../api';
 import { Button, Card, Line, Screen, useData } from '../ui';
 
 const apple = Platform.OS === 'ios';
@@ -15,6 +15,19 @@ async function confirm(p: Purchase) {
   const result = await request<{ plan: string }>(`/billing/store/${apple ? 'APPLE' : 'GOOGLE'}`, { reference });
   await iap().finishTransaction({ purchase: p, isConsumable: false });
   return result.plan;
+}
+
+/** Renewals are reported by the store to the phone, so what is owned is checked again whenever the app starts. */
+export async function syncPurchases() {
+  try {
+    const setup = (await get<{ apple: boolean; google: boolean }>('/billing/store')).data;
+    if (!(apple ? setup.apple : setup.google)) return;
+    const store = iap();
+    await store.initConnection();
+    for (const p of await store.getAvailablePurchases()) await confirm(p).catch(() => {});
+  } catch {
+    // Offline, or a build without the store module. The Restore button reports problems.
+  }
 }
 
 export default function Upgrade() {

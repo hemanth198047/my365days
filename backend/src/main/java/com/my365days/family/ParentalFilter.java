@@ -29,7 +29,7 @@ public class ParentalFilter extends OncePerRequestFilter {
     private static String column(HttpServletRequest req) {
         String path = req.getRequestURI();
         if (path.startsWith("/api/ai/") && !req.getMethod().equals("GET") || path.equals("/api/onboarding/chat")) return "ai_allowed";
-        if (path.startsWith("/api/finance") || path.startsWith("/api/money")) return "money_allowed";
+        if (path.startsWith("/api/finance") || path.startsWith("/api/money") || path.equals("/api/imports/sales")) return "money_allowed";
         return null;
     }
 
