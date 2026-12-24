@@ -41,7 +41,8 @@ function List({ type }: { type: T }) {
             {type.check && <Line muted>Streak {r.streak} day(s)</Line>}
             <View style={styles.row}>
               {type.check && <Button label={r.doneToday ? 'Done today ✓ (undo)' : 'Mark done'} quiet={r.doneToday} onPress={() => q.act(`${path}/${r.id}/check?done=${!r.doneToday}`, 'POST')} />}
-              {type.id === 'revision' && <>
+              {type.id === 'maintenance' && <Button label="Done today" onPress={() => q.act(`${path}/${r.id}/done`, 'POST')} />}
+              {(type.id === 'revision' || type.id === 'flashcard') && <>
                 <Button label="Remembered" onPress={() => q.act(`${path}/${r.id}/review?remembered=true`, 'POST')} />
                 <Button label="Forgot" quiet onPress={() => q.act(`${path}/${r.id}/review?remembered=false`, 'POST')} />
               </>}

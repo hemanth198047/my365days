@@ -64,6 +64,18 @@ function Review({ period, start, end }: { period: string; start: string; end: st
   );
 }
 
+function CashFlow({ year }: { year: number }) {
+  const q = useData<any>(`/finance/cashflow?year=${year}`);
+  const used = (q.data?.months ?? []).filter((m: any) => Number(m.revenue) || Number(m.expense) || Number(m.tax));
+  if (!used.length) return null;
+  return (
+    <Card>
+      <Line>Cash flow</Line>
+      {used.map((m: any) => <Line muted key={m.month}>{new Date(year, m.month - 1, 1).toLocaleDateString(undefined, { month: 'short' })}: in {m.revenue}, out {m.expense}, cash so far {m.cumulativeCash}</Line>)}
+    </Card>
+  );
+}
+
 export function Money() {
   const year = new Date().getFullYear();
   const q = useData<any[]>(`/finance/entries?year=${year}`);
@@ -71,6 +83,7 @@ export function Money() {
   return (
     <Screen title="Money" note={q.note} busy={q.busy} onRefresh={q.reload}>
       {q.data && <Card><Line>{year}</Line><Line muted>Revenue {total('REVENUE')} · Expenses {total('EXPENSE')} · Tax {total('TAX')}</Line></Card>}
+      <CashFlow year={year} />
       <Form submit="Add entry" fields={[
         { name: 'day', label: 'Date (empty means today)', kind: 'date' }, { name: 'stream', label: 'Stream', kind: 'text', required: true },
         { name: 'type', label: 'Type', kind: 'choice', required: true, options: choices('REVENUE', 'EXPENSE', 'TAX') },

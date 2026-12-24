@@ -4,6 +4,20 @@ import { Form } from '../form';
 import { keepToken, pushToken, savedToken } from '../push';
 import { Button, Card, Line, Screen, useData } from '../ui';
 
+const KINDS: Record<string, string> = { blocks: 'Next block', meetings: 'Meetings', learning: 'Learning sessions', family: 'Family events', health: 'Stand-up breaks', morning: 'Morning priority', evening: 'Evening check-in' };
+
+function Kinds() {
+  const q = useData<Record<string, { enabled: boolean; leadMin: number }>>('/reminders/kinds');
+  return (
+    <Card>
+      <Line>Remind me about</Line>
+      {!!q.note && <Line muted>{q.note}</Line>}
+      {Object.entries(q.data ?? {}).map(([kind, p]) => <Button key={kind} quiet={!p.enabled} label={`${KINDS[kind]}: ${p.enabled ? 'on' : 'off'}`}
+        onPress={() => q.act('/reminders/kinds', 'PUT', { kind, enabled: !p.enabled, leadMin: p.leadMin })} />)}
+    </Card>
+  );
+}
+
 export default function Settings() {
   const me = useData<any>('/auth/me');
   const notify = useData<any>('/notifications');
@@ -39,6 +53,7 @@ export default function Settings() {
           onPress={() => run(() => change('/notifications', 'PUT', { emailReminders: !notify.data.emailReminders }), 'Saved.')} />
         <Button label={device ? 'Turn push off on this device' : 'Turn push on for this device'} quiet onPress={togglePush} />
       </Card>}
+      <Kinds />
       <Line muted>Change password</Line>
       <Form submit="Change password" fields={[
         { name: 'current', label: 'Current password', kind: 'secret', required: true },

@@ -40,6 +40,7 @@ export default function Focus() {
   return (
     <Screen title="Focus" note={q.note} busy={q.busy} onRefresh={q.reload}>
       {q.data && !s && <>
+        <View style={styles.row}><Button label="5 minute break" quiet onPress={() => q.act('/focus', 'POST', { objective: 'Break', minutes: 5 })} /></View>
         <Chips options={[15, 25, 30, 45, 60, 90].map((m) => ({ value: String(m), label: `${m} min` }))} value={minutes} onChange={setMinutes} />
         <Form submit="Start" fields={[{ name: 'objective', label: 'What will you finish?', kind: 'text', required: true }]}
           onSubmit={(v) => q.act('/focus', 'POST', { objective: v.objective, minutes: Number(minutes) })} />
