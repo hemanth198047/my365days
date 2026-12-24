@@ -12,10 +12,12 @@ import org.springframework.stereotype.Service;
 public class AiService {
     public static final List<String> CATEGORIES = List.of("goals", "tasks", "schedule", "work", "money", "wellbeing", "reviews", "memory");
 
+    private final com.my365days.billing.Entitlements entitlements;
     private final Db db;
     private final LlmClient llm;
 
-    AiService(Db db, LlmClient llm) {
+    AiService(Db db, LlmClient llm, com.my365days.billing.Entitlements entitlements) {
+        this.entitlements = entitlements;
         this.db = db;
         this.llm = llm;
     }
@@ -40,7 +42,7 @@ public class AiService {
     public String ask(UUID ws, String purpose, String system, List<LlmClient.Message> messages) {
         var s = settings(ws);
         var u = usage(ws);
-        if ((Integer) u.get("requestsToday") >= (Integer) s.get("dailyRequests"))
+        if ((Integer) u.get("requestsToday") >= Math.min((Integer) s.get("dailyRequests"), entitlements.aiRequestsPerDay(ws)))
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "You have reached today's AI request limit");
         if ((Long) u.get("tokensThisMonth") >= ((Number) s.get("monthlyTokens")).longValue())
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "You have reached this month's AI token limit");

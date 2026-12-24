@@ -30,12 +30,14 @@ public class FamilyController {
     private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    private final com.my365days.billing.Entitlements entitlements;
     private final Db db;
     private final Current current;
     private final FamilyService families;
     private final DayService days;
 
-    FamilyController(Db db, Current current, FamilyService families, DayService days) {
+    FamilyController(Db db, Current current, FamilyService families, DayService days, com.my365days.billing.Entitlements entitlements) {
+        this.entitlements = entitlements;
         this.db = db;
         this.current = current;
         this.families = families;
@@ -56,6 +58,7 @@ public class FamilyController {
     @Transactional
     public void create(@Valid @RequestBody Create c) {
         if (families.find().isPresent()) throw ApiException.conflict("You are already in a family");
+        entitlements.requireFamily(current.workspace());
         UUID id = UUID.randomUUID();
         db.update("insert into family(id, name) values (?,?)", id, c.name().trim());
         add(id, Role.ADMIN, c.displayName());

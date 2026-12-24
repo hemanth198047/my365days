@@ -93,6 +93,17 @@
 | F88 | Mobile Today with progress | Type-checked and bundled; progress API checked | yes | n/a | yes | no extend or notes |
 | F89 | Mobile tasks, goals, habits, family lists | Type-checked and bundled | yes | n/a | yes | goals are read-only |
 | F90 | Mobile local reminders and offline queue | Type-checked and bundled | yes | n/a | yes | reminders set by button, today only |
+| F91 | Plans and limits | Goal, family and business limits checked | yes | yes | no | AI cap not checked; no payment provider |
+| F92 | Trial period | Expired trial checked | yes | yes | no | 14 days from registration |
+| F93 | Calendar (.ics) export | Checked | yes | yes | no | sleep left out |
+| F94 | Calendar subscription address | Checked, including revoke | yes | yes | no | not tried in a real calendar app |
+| F95 | Calendar (.ics) import | Checked with the app's own file | yes | yes | no | no repeating or all-day events; shown beside the plan, ignored by replanning |
+| F96 | CSV export of tasks, money, schedule | Tasks checked | yes | yes | no |  |
+| F97 | CSV task import | Checked | yes | yes | no |  |
+| F98 | Monthly report, print or PDF | Data checked empty; page builds | yes | yes | no | uses the browser's print |
+| F99 | Routine sharing by file | Builds | yes | yes | no | no marketplace |
+| F100 | Connections page | Builds | yes | yes | no | no direct integrations; each is shown as not connected |
 
 ## Not started
-Batches 10 and 11 in `IMPLEMENTATION_PLAN.md`: commercial features, hardening and testing.
+Batch 11 in `IMPLEMENTATION_PLAN.md`: hardening and testing.
+Not built and needing outside accounts: online payments, Google/Microsoft and other direct integrations, email and push notifications.

@@ -74,3 +74,4 @@ progress { width: 100%; accent-color: var(--accent); }
   .block > :last-child { grid-column: 3; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print { nav, .no-print, button { display: none !important; } .shell { display: block; } }

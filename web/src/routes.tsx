@@ -12,6 +12,7 @@ import Reviews from './pages/Reviews';
 import Coach from './pages/Coach';
 import Family from './pages/Family';
 import Area from './pages/Area';
+import Connect from './pages/Connect';
 import Day from './pages/Day';
 import Goals from './pages/Goals';
 import Tasks from './pages/Tasks';
@@ -39,6 +40,7 @@ export const routes: { path: string; label: string; element: ReactElement }[] = 
   { path: '/learning', label: 'Learning', element: <Area key="learning" area="learning" title="Learning" /> },
   { path: '/wellness', label: 'Wellness', element: <Area key="wellness" area="wellness" title="Wellness" /> },
   { path: '/money', label: 'Money', element: <Money /> },
+  { path: '/connect', label: 'Connect', element: <Connect /> },
   { path: '/import', label: 'Import', element: <Import /> },
   { path: '/settings', label: 'Settings', element: <Settings /> },
 ];

@@ -23,3 +23,6 @@ ai:
   model: ${AI_MODEL:}
   api-key: ${AI_API_KEY:}
   base-url: ${AI_BASE_URL:}
+billing:
+  # When false every feature is open, which suits a personal or self-hosted server.
+  enforce: ${BILLING_ENFORCE:false}

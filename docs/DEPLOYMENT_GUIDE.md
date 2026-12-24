@@ -24,3 +24,13 @@ Copy `deploy/env/<env>.env.example` to `deploy/env/<env>.env` and fill it in. Re
 To update: `scripts/backup.sh prod && git pull && scripts/start.sh prod`.
 
 Not provided yet: central log collection, metrics and alerting, zero-downtime updates.
+
+## Plans and limits
+`BILLING_ENFORCE=false` (default) leaves every feature open. With `true`, plan limits apply and new accounts get a 14-day trial.
+No payment provider is connected. An operator sets a plan in the database:
+
+```sql
+update app_user set plan = 'FAMILY', plan_until = now() + interval '1 year' where email = 'person@example.com';
+```
+
+Calendar subscription addresses contain a secret token. Treat web server access logs that record them as sensitive.

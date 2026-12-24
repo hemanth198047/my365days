@@ -21,7 +21,7 @@ public class DataController {
             "daily_track", "financial_entry", "financial_target", "weekly_review", "periodic_review", "focus_session", "focus_step",
             "plan_change", "routine_override", "reminder_snooze",
             "ai_settings", "ai_usage", "ai_message", "ai_memory", "ai_proposal",
-            "family_member", "module_record");
+            "family_member", "module_record", "external_event");
 
     private final Db db;
     private final Current current;

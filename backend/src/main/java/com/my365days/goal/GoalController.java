@@ -24,7 +24,10 @@ public class GoalController {
     private final Db db;
     private final Current current;
 
-    GoalController(Db db, Current current) {
+    private final com.my365days.billing.Entitlements entitlements;
+
+    GoalController(Db db, Current current, com.my365days.billing.Entitlements entitlements) {
+        this.entitlements = entitlements;
         this.db = db;
         this.current = current;
     }
@@ -40,6 +43,7 @@ public class GoalController {
     @PostMapping
     public Map<String, Object> create(@Valid @RequestBody Goal g) {
         UUID id = UUID.randomUUID();
+        entitlements.requireGoalRoom(current.workspace());
         check(id, g);
         db.update("""
                 insert into goal(parent_id, title, description, level, category, status, priority, start_date, due_date,

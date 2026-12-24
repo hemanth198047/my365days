@@ -1,3 +1,4 @@
+import RoutineShare from './RoutineShare';
 import { useState } from 'react';
 import { api } from '../api';
 import { Err, Field, formData, hm, iso, Page, State, tone, useGet, useSave } from '../ui';
@@ -55,6 +56,7 @@ export default function Routines() {
           </section>
         );
       })}
+      <RoutineShare />
     </Page>
   );
 }

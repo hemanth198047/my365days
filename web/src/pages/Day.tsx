@@ -81,6 +81,14 @@ export function AddBlock({ day }: { day: string }) {
   return <div className="panel"><BlockForm onSave={(v) => add.mutate(v)} onCancel={() => setOpen(false)} /><Err e={add.error} /></div>;
 }
 
+/** Events from an imported calendar file, shown so clashes are visible. */
+function Imported({ day }: { day: string }) {
+  const q = useGet<any[]>(`/calendar/events?day=${day}`);
+  const time = (s: string) => new Date(s).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  if (!q.data?.length) return null;
+  return <section className="panel"><strong>From your calendar</strong><ul>{q.data.map((e) => <li key={e.uid}>{time(e.startsAt)}–{time(e.endsAt)} {e.title}</li>)}</ul></section>;
+}
+
 export default function Day() {
   const [params, setParams] = useSearchParams();
   const day = params.get('day') ?? iso(new Date());
@@ -92,6 +100,7 @@ export default function Day() {
         <input type="date" value={day} onChange={(e) => go(e.target.value)} aria-label="Date" />
         <button onClick={() => go(addDays(day, 1))} aria-label="Next day">›</button>
       </>}>
+      <Imported day={day} />
       <AddBlock day={day} />
       <Timeline day={day} />
     </Page>

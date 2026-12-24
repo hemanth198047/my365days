@@ -14,11 +14,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/modules")
 public class ModuleController {
+    private final com.my365days.billing.Entitlements entitlements;
     private final Db db;
     private final Current current;
     private final ObjectMapper json;
 
-    ModuleController(Db db, Current current, ObjectMapper json) {
+    ModuleController(Db db, Current current, ObjectMapper json, com.my365days.billing.Entitlements entitlements) {
+        this.entitlements = entitlements;
         this.db = db;
         this.current = current;
         this.json = json;
@@ -46,6 +48,7 @@ public class ModuleController {
     @PostMapping("/records/{type}")
     public Map<String, Object> add(@PathVariable String type, @RequestBody Map<String, Object> body) {
         Type t = type(type);
+        if (t.area().equals("business")) entitlements.requireBusiness(current.workspace());
         var data = ModuleRules.clean(t, body);
         UUID id = UUID.randomUUID();
         db.update("insert into module_record(id, workspace_id, type, parent_id, day, data) values (?,?,?,?,?,?::jsonb)",
