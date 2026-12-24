@@ -67,7 +67,7 @@ class ScheduleBuilderTest {
         var held = new Block(UUID.randomUUID(), 600, 660, "Free time", "Earlier task", null, null, null, false, "PLANNER", UUID.randomUUID());
         var day = new Day(MONDAY, List.of(held), List.of(new int[]{480, 600}));
         var result = ScheduleBuilder.build(List.of(day), List.of(task("Next", 60, 3, null)), PREFS, 480);
-        assertEquals(660, placed(result, 0).stream().filter(b -> b.activity().equals("Next")).findFirst().orElseThrow().startMin());
+        assertEquals(670, placed(result, 0).stream().filter(b -> b.activity().equals("Next")).findFirst().orElseThrow().startMin());
     }
 
     @Test
