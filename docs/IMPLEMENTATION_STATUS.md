@@ -154,6 +154,7 @@
 | F148 | Mobile reviews | API shapes checked | yes | yes | yes | day, week, month |
 | F149 | Mobile settings and password change | Bundles | yes | yes | yes |  |
 | F150 | Mobile push registration and store build profiles | Coded | yes | yes | yes | needs Expo project id, store accounts and a device |
+| F151 | Mobile focus timer with end notification | Bundles | yes | yes | yes | not run on a device |
 
 ## Still to do
 **Testing and hardening (batch 11):** automated tests, authorization tests, security review, using every screen, Docker images, PowerShell scripts, a device run of the mobile app.

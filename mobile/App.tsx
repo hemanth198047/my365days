@@ -4,6 +4,7 @@ import { ActivityIndicator, BackHandler, Pressable, StyleSheet, Text, View } fro
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { restore } from './src/api';
 import Family from './src/screens/Family';
+import Focus from './src/screens/Focus';
 import { Goals, Habits, Tasks } from './src/screens/Lists';
 import SignIn from './src/screens/SignIn';
 import Today from './src/screens/Today';
@@ -17,6 +18,7 @@ import { Button, colors, Screen } from './src/ui';
 const TABS = ['Today', 'Schedule', 'Tasks', 'Family', 'More'] as const;
 
 const MORE: [string, () => ReactNode][] = [
+  ['Focus timer', () => <Focus />],
   ['Goals', () => <Goals />],
   ['Habits', () => <Habits />],
   ['Daily log', () => <DailyLog />],
