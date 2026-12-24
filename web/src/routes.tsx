@@ -21,6 +21,7 @@ import Schedule from './pages/Schedule';
 import Search from './pages/Search';
 import Day from './pages/Day';
 import Goals from './pages/Goals';
+import Insights from './pages/Insights';
 import Roles from './pages/Roles';
 import Tasks from './pages/Tasks';
 import Routines from './pages/Routines';
@@ -46,6 +47,7 @@ export const routes: { path: string; label: string; element: ReactElement }[] = 
   { path: '/routines', label: 'Routines', element: <Routines /> },
   { path: '/focus', label: 'Focus', element: <Focus /> },
   { path: '/dashboard', label: 'Dashboard', element: <Dashboard /> },
+  { path: '/insights', label: 'Insights', element: <Insights /> },
   { path: '/weekly', label: 'Weekly', element: <Weekly /> },
   { path: '/reviews', label: 'Reviews', element: <Reviews /> },
   { path: '/student', label: 'Study', element: <Area key="student" area="student" title="Study" /> },

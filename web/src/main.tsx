@@ -4,10 +4,10 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import './styles.css';
+import { applyAll } from './appearance';
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 15_000, networkMode: 'always' }, mutations: { networkMode: 'always' } } });
-const saved = (() => { try { return localStorage.getItem('my365.theme'); } catch { return null; } })();
-document.documentElement.dataset.theme = saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyAll();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

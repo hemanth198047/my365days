@@ -31,7 +31,7 @@ nav a.active { background: var(--surface); box-shadow: inset 3px 0 0 var(--accen
 main { padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; max-width: 1100px; width: 100%; min-width: 0; }
 .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; }
 .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
-.row > input, .row > select { width: auto; }
+.row > input, .row > select { width: auto; min-width: 0; max-width: 100%; }
 .grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
 .field { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: var(--muted); }
@@ -69,6 +69,10 @@ progress { width: 100%; accent-color: var(--accent); }
   nav { position: fixed; bottom: 0; top: auto; left: 0; right: 0; height: auto; flex-direction: row; overflow-x: auto; background: var(--bg); border-top: 1px solid var(--line); border-right: 0; z-index: 5; padding: .3rem; }
   nav strong { display: none; }
   nav a.active { box-shadow: inset 0 -3px 0 var(--accent); }
+  nav:not(.open) a:not(.main-link) { display: none; }
+  nav:not(.open) { justify-content: space-around; }
+  nav.open { flex-wrap: wrap; max-height: 70vh; overflow-y: auto; }
+  nav .more { display: block; }
   main { padding-bottom: 5rem; }
   .block { grid-template-columns: 52px 4px 1fr; }
   .block > :last-child { grid-column: 3; }
@@ -97,3 +101,18 @@ input[type=file] { max-width: 100%; }
 .daygrid .slot { position: absolute; left: 3.5rem; right: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 0 .4rem; font-size: .8rem; z-index: 1; user-select: none; }
 .daygrid .slot.movable { cursor: grab; touch-action: none; }
 .daygrid .grip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; }
+:root { --series-1: #2a78d6; --series-2: #eb6834; }
+:root[data-theme='dark'] { --series-1: #3987e5; --series-2: #d95926; }
+:root[data-theme='youth'] { --bg: #fbf7ff; --accent: #7a3fd1; --line: #e6dcf5; --radius: 18px; }
+:root[data-theme='professional'] { --bg: #f4f6f8; --accent: #1f4e79; --line: #d9dee5; --radius: 4px; }
+:root[data-size='large'] { font-size: 112.5%; }
+:root[data-size='larger'] { font-size: 125%; }
+:root[data-motion='reduced'] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+:root[data-layout='minimal'] :is(.stats small, p.muted, details) { display: none; }
+nav .more { display: none; }
+@media (max-width: 760px) { nav .more { display: block; } }
+.chart { margin: 0 0 1rem; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.legend { display: flex; gap: .75rem; font-size: .85rem; }
+.legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .3rem; }

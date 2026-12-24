@@ -1,7 +1,7 @@
 import NotificationSettings from './NotificationSettings';
 import PasswordForm from './PasswordForm';
 import Activity from './Activity';
-import { useState } from 'react';
+import Appearance from './Appearance';
 import { api, download, setTokens, signOut } from '../api';
 import { Err, Field, formData, hm, nice, Page, State, toMin, useGet, useSave } from '../ui';
 
@@ -49,18 +49,11 @@ function DataAndReminders() {
 export default function Settings() {
   const me = useGet('/auth/me');
   const profiles = useGet<any[]>('/profiles');
-  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
   const account = useSave((a: any) => api('/auth/me', 'PUT', a));
   const saveProfile = useSave((p: any) => api(p.id ? `/profiles/${p.id}` : '/profiles', p.id ? 'PUT' : 'POST', p));
   const remove = useSave((id: string) => api(`/profiles/${id}`, 'DELETE'));
-  const flip = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('my365.theme', next); } catch { /* preference only */ }
-    setTheme(next);
-  };
   return (
-    <Page title="Settings" actions={<><button onClick={flip}>{theme === 'dark' ? 'Light' : 'Dark'} mode</button><button onClick={signOut}>Sign out</button></>}>
+    <Page title="Settings" actions={<button onClick={signOut}>Sign out</button>}>
       <State q={me} />
       {me.data && (
         <form className="panel grid" onSubmit={(e) => account.mutate(formData(e))}>
@@ -71,6 +64,7 @@ export default function Settings() {
           <Err e={account.error} />
         </form>
       )}
+      <Appearance />
       <h2>Roles</h2>
       <p className="muted">Add one profile for each role you hold.</p>
       <Err e={saveProfile.error || remove.error} />
