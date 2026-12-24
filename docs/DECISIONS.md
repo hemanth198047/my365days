@@ -16,3 +16,12 @@
 15. **Schedules are built by fixed rules, not by a model**: the same inputs give the same blocks, limits are guaranteed, and it works without AI. Results are proposals that reuse replan approve and undo.
 16. **A pace comparison, not a probability**: there is no outcome data to calibrate a percentage, so goals show expected against recorded progress with the assumption stated.
 17. **Activity log records actions, not content**: method, path, outcome and address, kept a year and deleted with the account.
+
+## 18. Imports instead of device links
+Health data and shop sales come in as files. HealthKit, Health Connect and point-of-sale links need devices and vendor accounts that were not available.
+
+## 19. One store product model
+Phones send only a purchase reference; the server asks the store. The app rechecks owned purchases at start in place of store server notifications.
+
+## 20. Refuse, do not merge
+An offline task change made from an old copy is refused and shown to the user rather than merged.

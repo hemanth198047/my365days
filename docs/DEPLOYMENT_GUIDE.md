@@ -50,3 +50,8 @@ Each stays off, and the app says so, until configured. Keys go only in `deploy/e
 Redirect address to register with each service: `<PUBLIC_URL>/connect/callback/GOOGLE`, `.../MICROSOFT`, `.../TODOIST`, `.../NOTION`.
 Google requires its verification process before the calendar and task scopes can be offered to the public.
 Keep `TOKEN_KEY` safe and unchanged; without it stored connections cannot be read.
+
+## Optional settings added later
+`AI_FALLBACK_*` and `AI_PRICE_*`; `RAZORPAY_SUBSCRIPTION_PLANS` (create the plans in Razorpay and point its webhook at `/api/billing/webhook` with payment link, subscription and refund events); `STORE_PRODUCTS`, `APPLE_*`, `GOOGLE_PLAY_*` (keys in base64). Examples are in `deploy/env/`. Google and Microsoft apps now need calendar write access for "Send plan to calendar".
+
+Production also runs a `backup` service that writes a daily dump to `backups/` and keeps `BACKUP_KEEP_DAYS` (14). Copy the files off the machine, and keep `TOKEN_KEY` somewhere safe: without it, saved connections and journal entries cannot be read. API description: `/v3/api-docs` (needs sign-in).

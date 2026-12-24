@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-24: F172-F251
+Goal planning and files, day types and block actions, family controls, student and role features, professional, business, retail, learning, wellness and money records with imports, insights and reports, themes, AI fallback and coach answers, reminder types, calendar export, subscriptions and store purchases, privacy and offline safeguards, mobile updates. Database migrations V14-V19. Feature coding is complete; testing has not been done.
+
 No version has been released.
 
 ## 2026-12-24

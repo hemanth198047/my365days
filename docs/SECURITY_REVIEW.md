@@ -25,3 +25,12 @@
 - Deleting an account also deletes its payment records, which an operator may be required to keep.
 - Child accounts: age is not verified and no child-privacy compliance work has been done.
 - Mobile dependency audit reported moderate findings that have not been assessed.
+
+## Added with F172-F251 (read through while coding, not tested)
+- Restricted family accounts are refused AI and money changes, including sales import.
+- File imports are size limited. Apple Health XML is read with DTDs and external entities off; one hostile file was refused.
+- Journal text is encrypted at rest only when `TOKEN_KEY` is set. Other records, including health logs, are not.
+- Store purchases are confirmed with Apple or Google by the server, and one purchase cannot serve two accounts. Refunds or revocations made in a store are only noticed when the purchase expires.
+- Apple transaction details are accepted because they come directly from Apple over TLS; the signature chain is not checked separately.
+- Calendar export removes only events this app recorded as its own.
+- Backups written by the production compose service are unencrypted and stay on the same machine until copied elsewhere.

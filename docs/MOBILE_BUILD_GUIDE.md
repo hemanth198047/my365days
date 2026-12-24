@@ -21,3 +21,6 @@ Type-check and Metro bundling for both platforms. The app has **not** been run o
 
 ## Web app only
 Plan approval and goal editing, replanning, focus timer, calendar month and year views, routines and templates, family setup and budget, finance targets and charts, AI sharing choices, imports and connections, plan purchase. Dates and times are typed rather than picked.
+
+## In-app purchases
+`expo-iap` contains native code, so purchases need a development or store build (`eas build`), not Expo Go. Create subscription products in App Store Connect and Play Console with the ids listed in `STORE_PRODUCTS`. This has not been run.

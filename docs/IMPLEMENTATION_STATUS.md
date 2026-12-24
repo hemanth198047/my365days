@@ -1,5 +1,5 @@
 # Status
-2026-12-24: every web page was loaded once in headless Chromium at desktop and phone width with no script errors. Buttons and forms were not exercised.
+2026-12-24: feature coding is complete to F251. The product has not been tested and is not production ready. Every web page was loaded once in headless Chromium at desktop and phone width with no script errors. Buttons and forms were not exercised.
 "Coded" means it compiles/builds. Automated tests exist only for the schedule builder and routine generator; full testing is scheduled at the end.
 
 | ID | Feature | Status | Backend | Web | Mobile app | Known limits |
@@ -175,10 +175,90 @@
 | F169 | Quarter and half-year views | Browser checked | yes | yes | no |  |
 | F170 | Delegate a task and break timer | Browser checked | yes | yes | no | the other person is a name, not an account |
 | F171 | Plan expiry reminder | API checked | yes | yes | no | no automatic renewal or app store purchase |
+| F172 | Daily breakdown of a goal | Coded, server smoke-checked | yes | yes | no |  |
+| F173 | Working sessions from a goal | Coded, server smoke-checked | yes | yes | no |  |
+| F174 | Feasibility check with options | Coded, server smoke-checked | yes | yes | no |  |
+| F175 | Goal budget, resources and skills | Coded, server smoke-checked | yes | yes | no |  |
+| F176 | Money linked to goals | Coded, server smoke-checked | yes | yes | no |  |
+| F177 | Goal files | Coded, server smoke-checked | yes | yes | no |  |
+| F178 | Goal dependency graph | Coded | yes | yes | no | not exercised in a browser |
+| F179 | Task dependencies and preferred time | Coded, server smoke-checked | yes | yes | no |  |
+| F180 | Why a task matters | Coded, server smoke-checked | yes | yes | no |  |
+| F181 | Leave items out of a replan | Coded, server smoke-checked | yes | yes | no |  |
+| F182 | Block timer | Coded, server smoke-checked | yes | yes | yes |  |
+| F183 | Day types: exam, holiday, travel and periods | Coded, server smoke-checked | yes | yes | no |  |
+| F184 | Routine variants and presets | Coded, server smoke-checked | yes | yes | no |  |
+| F185 | Routine file export and import | Coded, server smoke-checked | yes | yes | no |  |
+| F186 | Actions on a block | Coded | yes | yes | no | not exercised in a browser |
+| F187 | Today: goals, meetings, habits, money, note | Coded | yes | yes | no | not exercised in a browser |
+| F188 | Calendar list view | Coded | yes | yes | no |  |
+| F189 | Focus background noise | Coded | yes | yes | no | never listened to |
+| F190 | Configurable scores and targets | Coded, server smoke-checked | yes | yes | no |  |
+| F191 | Rest days left out of consistency | Coded, server smoke-checked | yes | yes | no |  |
+| F192 | Parental controls | Coded, server smoke-checked | yes | yes | no |  |
+| F193 | Guardian consent for children | Coded, server smoke-checked | yes | yes | no |  |
+| F194 | Repeating chores | Coded, server smoke-checked | yes | yes | no |  |
+| F195 | Family meetings, activities, milestones | Coded, server smoke-checked | yes | yes | no |  |
+| F196 | Family events kept free in planning | Coded, server smoke-checked | yes | yes | no |  |
+| F197 | Class-specific starters | Coded, server smoke-checked | yes | yes | no |  |
+| F198 | Flashcards and study sessions | Coded, server smoke-checked | yes | yes | no |  |
+| F199 | Advice by role | Coded, server smoke-checked | yes | yes | no |  |
+| F200 | Menu by role areas | Coded | yes | yes | yes |  |
+| F201 | Coaching style per role | Coded | yes | yes | no |  |
+| F202 | Employers, projects and deliverables | Coded | yes | yes | yes |  |
+| F203 | Business risks, marketing and feedback | Coded | yes | yes | yes |  |
+| F204 | Business calendar and retention | Coded, server smoke-checked | yes | yes | no |  |
+| F205 | Staff, stock and maintenance | Coded, server smoke-checked | yes | yes | yes |  |
+| F206 | Sales file import | Coded, server smoke-checked | yes | yes | no | no live point-of-sale link |
+| F207 | Learning resources, notes and skill checks | Coded | yes | yes | yes |  |
+| F208 | Learning plan from a skill | Coded | yes | yes | no | creates a goal; the coach splits it |
+| F209 | Health file import (CSV, Apple Health) | Coded, server smoke-checked | yes | yes | no | no HealthKit or Health Connect link |
+| F210 | Foreign currency entries and cash flow | Coded, server smoke-checked | yes | yes | yes | rate is typed in |
+| F211 | Planned against logged learning | Coded | yes | yes | yes |  |
+| F212 | Trend charts | Coded, server smoke-checked | yes | yes | yes |  |
+| F213 | Insights dashboard with deadlines and neglected goals | Coded, server smoke-checked | yes | yes | yes |  |
+| F214 | Goal ring and filters | Coded, server smoke-checked | yes | yes | no |  |
+| F215 | Youth and professional themes | Coded | yes | yes | no |  |
+| F216 | Text size, reduced motion, minimal layout | Coded | yes | yes | no | no accessibility audit |
+| F217 | Phone-width menu | Coded | yes | yes | no |  |
+| F218 | Day, week, month and blank planner downloads | Coded, server smoke-checked | yes | yes | no |  |
+| F219 | Finance report | Coded, server smoke-checked | yes | yes | no |  |
+| F220 | Productivity and family reports | Coded, server smoke-checked | yes | yes | no |  |
+| F221 | Prepare a year | Coded, server smoke-checked | yes | yes | no |  |
+| F222 | AI backup provider | Coded | yes | yes | no | never run against a real provider |
+| F223 | AI cache and prompt version | Coded | yes | yes | no |  |
+| F224 | AI cost estimate | Coded | yes | yes | no | prices are set by the operator |
+| F225 | Answers without AI | Coded, server smoke-checked | yes | yes | yes |  |
+| F226 | Reminder types | Coded, server smoke-checked | yes | yes | yes |  |
+| F227 | Reminder lead times | Coded, server smoke-checked | yes | yes | no |  |
+| F228 | Routine template files | Coded, server smoke-checked | yes | yes | no |  |
+| F229 | Goal plan files | Coded, server smoke-checked | yes | yes | no |  |
+| F230 | Send plan to Google or Outlook calendar | Coded | yes | yes | no | never run against the real services |
+| F231 | Start a goal from a plan file | Coded, server smoke-checked | yes | yes | no |  |
+| F232 | Renewing subscriptions | Coded | yes | yes | no | never run against Razorpay |
+| F233 | Cancel and change plan | Coded | yes | yes | no | never run against Razorpay |
+| F234 | Receipts and refunds | Coded | yes | yes | no | receipt is not a tax invoice |
+| F235 | Google Play purchase check | Coded | yes | yes | yes | never run against Google |
+| F236 | Apple purchase check and restore | Coded | yes | yes | yes | never run against Apple; no store notifications |
+| F237 | Conversation retention and consent record | Coded, server smoke-checked | yes | yes | no |  |
+| F238 | Out-of-date offline changes refused | Coded, server smoke-checked | yes | yes | yes | tasks only |
+| F239 | Request ids, structured logs, API description | Coded, server smoke-checked | yes | yes | no |  |
+| F240 | Daily production backups | Coded | yes | yes | no | compose file parses; never run |
+| F241 | Journal encryption with TOKEN_KEY | Coded, server smoke-checked | yes | yes | no | losing the key loses the entries |
+| F242 | Mobile insights | Coded | yes | yes | yes |  |
+| F243 | Mobile key results | Coded | yes | yes | yes |  |
+| F244 | Mobile delegation | Coded | yes | yes | yes |  |
+| F245 | Mobile block timer | Coded | yes | yes | yes |  |
+| F246 | Mobile reminder types | Coded | yes | yes | yes |  |
+| F247 | Mobile quick answers | Coded | yes | yes | yes |  |
+| F248 | Mobile cash flow | Coded | yes | yes | yes |  |
+| F249 | Mobile role menu | Coded | yes | yes | yes |  |
+| F250 | Mobile in-app purchase | Coded | yes | yes | yes | needs a store build and products; never run |
+| F251 | Mobile restore purchases | Coded | yes | yes | yes | never run |
 
 ## Still to do
-**Testing and hardening:** more automated tests, authorization tests, security review, using every screen, PowerShell scripts, a device run of the mobile app.
+**Testing and hardening:** automated tests for almost everything (only a few unit tests exist), authorization tests, a security review, using every screen, PowerShell scripts, a device run of the mobile app.
 
-**Needs your accounts or keys to finish and check:** a real AI provider, mail service, Razorpay, Google, Microsoft, Todoist and Notion apps, Expo project, app store accounts.
+**Needs your accounts, keys or devices:** an AI provider, mail service, Razorpay (with subscription plans), Google, Microsoft, Todoist and Notion apps, an Expo project, Apple and Google developer accounts with in-app products, real phones.
 
-**Not built, compared with the original specification:** see the "Missing" column of `FEATURE_TRACEABILITY.md`.
+**Not built:** see the "Missing" column of `FEATURE_TRACEABILITY.md`.

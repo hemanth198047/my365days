@@ -16,12 +16,21 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | GET | `/api/account/export` |
 | POST | `/api/account/delete` |
 
+## Privacy
+
+| Method | Path |
+|---|---|
+| GET | `/api/account/privacy` |
+| PUT | `/api/account/privacy` |
+
 ## Reminder
 
 | Method | Path |
 |---|---|
 | GET | `/api/reminders` |
 | POST | `/api/reminders/snooze` |
+| GET | `/api/reminders/kinds` |
+| PUT | `/api/reminders/kinds` |
 | PUT | `/api/reminders/settings` |
 
 ## Ai
@@ -68,6 +77,22 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 |---|---|
 | GET | `/api/plan` |
 
+## Store
+
+| Method | Path |
+|---|---|
+| GET | `/api/billing/store` |
+| POST | `/api/billing/store/{store}` |
+
+## Subscription
+
+| Method | Path |
+|---|---|
+| GET | `/api/billing/subscription` |
+| POST | `/api/billing/subscribe` |
+| POST | `/api/billing/subscription/{id}/cancel` |
+| GET | `/api/billing/receipts/{id}` |
+
 ## Connection
 
 | Method | Path |
@@ -77,6 +102,7 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | POST | `/api/connections/{provider}/finish` |
 | DELETE | `/api/connections/{provider}` |
 | POST | `/api/connections/{provider}/import` |
+| POST | `/api/connections/{provider}/push` |
 | POST | `/api/connections/{provider}/backup` |
 
 ## Errors
@@ -112,6 +138,14 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | POST | `/api/csv/tasks` |
 | GET | `/api/reports/month` |
 
+## Controls
+
+| Method | Path |
+|---|---|
+| GET | `/api/family/controls/mine` |
+| GET | `/api/family/controls` |
+| PUT | `/api/family/controls/{id}` |
+
 ## Family
 
 | Method | Path |
@@ -145,6 +179,12 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | GET | `/api/analytics/year/{year}` |
 | GET | `/api/analytics/heatmap/{year}` |
 
+## CashFlow
+
+| Method | Path |
+|---|---|
+| GET | `/api/finance/cashflow` |
+
 ## Finance
 
 | Method | Path |
@@ -177,6 +217,13 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | PUT | `/api/goals/{id}` |
 | DELETE | `/api/goals/{id}` |
 
+## GoalCopy
+
+| Method | Path |
+|---|---|
+| GET | `/api/goals/{id}/template` |
+| POST | `/api/goals/from-template` |
+
 ## GoalExtras
 
 | Method | Path |
@@ -187,6 +234,20 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | DELETE | `/api/goals/{goalId}/milestones/{id}` |
 | POST | `/api/goals/{goalId}/depends-on/{other}` |
 | DELETE | `/api/goals/{goalId}/depends-on/{other}` |
+
+## GoalPlanning
+
+| Method | Path |
+|---|---|
+| GET | `/api/goals/{goalId}/plan` |
+| PUT | `/api/goals/{goalId}/resources` |
+| GET | `/api/goals/{goalId}/feasibility` |
+| GET | `/api/goals/{goalId}/breakdown` |
+| POST | `/api/goals/{goalId}/breakdown` |
+| POST | `/api/goals/{goalId}/sessions` |
+| POST | `/api/goals/{goalId}/files` |
+| GET | `/api/goals/{goalId}/files/{id}` |
+| DELETE | `/api/goals/{goalId}/files/{id}` |
 
 ## GoalTracking
 
@@ -202,6 +263,19 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | POST | `/api/goals/{goalId}/evidence` |
 | DELETE | `/api/goals/{goalId}/evidence/{id}` |
 
+## PrepareYear
+
+| Method | Path |
+|---|---|
+| POST | `/api/years/{year}/prepare` |
+
+## Imports
+
+| Method | Path |
+|---|---|
+| POST | `/api/imports/sales` |
+| POST | `/api/imports/health` |
+
 ## Module
 
 | Method | Path |
@@ -212,8 +286,17 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | PUT | `/api/modules/records/{type}/{id}` |
 | DELETE | `/api/modules/records/{type}/{id}` |
 | POST | `/api/modules/records/{type}/{id}/check` |
-| POST | `/api/modules/records/revision/{id}/review` |
+| POST | `/api/modules/records/{type}/{id}/review` |
+| POST | `/api/modules/records/maintenance/{id}/done` |
+| GET | `/api/modules/calendar/{area}` |
 | GET | `/api/modules/insights/{area}` |
+
+## Study
+
+| Method | Path |
+|---|---|
+| GET | `/api/study/classes` |
+| POST | `/api/study/classes/{id}` |
 
 ## Notify
 
@@ -264,6 +347,15 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | PUT | `/api/planner/preferences` |
 | POST | `/api/planner/build` |
 
+## Timer
+
+| Method | Path |
+|---|---|
+| GET | `/api/days/{day}/timer/{startMin}` |
+| POST | `/api/days/{day}/timer/{startMin}/start` |
+| POST | `/api/days/{day}/timer/{startMin}/pause` |
+| POST | `/api/days/{day}/timer/{startMin}/finish` |
+
 ## Profile
 
 | Method | Path |
@@ -272,6 +364,12 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | POST | `/api/profiles` |
 | PUT | `/api/profiles/{id}` |
 | DELETE | `/api/profiles/{id}` |
+
+## RoleAdvice
+
+| Method | Path |
+|---|---|
+| GET | `/api/profiles/{id}/advice` |
 
 ## Replan
 
@@ -296,6 +394,19 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 |---|---|
 | GET | `/api/weeks/{year}` |
 | PUT | `/api/weeks/review/{start}` |
+
+## DayType
+
+| Method | Path |
+|---|---|
+| GET | `/api/routines/kinds` |
+| POST | `/api/routines/presets` |
+| POST | `/api/routines/variants` |
+| POST | `/api/routines/periods` |
+| DELETE | `/api/routines/periods` |
+| GET | `/api/routines/periods` |
+| GET | `/api/routines/file` |
+| POST | `/api/routines/file` |
 
 ## Routine
 
@@ -323,6 +434,9 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | GET | `/api/tasks` |
 | POST | `/api/tasks` |
 | PUT | `/api/tasks/{id}` |
+| GET | `/api/tasks/{id}/why` |
+| POST | `/api/tasks/{id}/depends-on/{other}` |
+| DELETE | `/api/tasks/{id}/depends-on/{other}` |
 | DELETE | `/api/tasks/{id}` |
 
 ## Template
@@ -331,9 +445,23 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 |---|---|
 | GET | `/api/templates` |
 | POST | `/api/templates` |
+| GET | `/api/templates/{id}/file` |
+| POST | `/api/templates/import` |
 | POST | `/api/templates/{id}/use` |
 | POST | `/api/templates/{id}/report` |
 | DELETE | `/api/templates/{id}` |
+
+## Command
+
+| Method | Path |
+|---|---|
+| GET | `/api/coach/{command}` |
+
+## Trends
+
+| Method | Path |
+|---|---|
+| GET | `/api/analytics/trends` |
 
 ## View
 
@@ -341,6 +469,7 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 |---|---|
 | GET | `/api/schedule` |
 | GET | `/api/scores` |
+| PUT | `/api/scores` |
 | GET | `/api/years` |
 | GET | `/api/search` |
 
@@ -356,3 +485,10 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 |---|---|
 | POST | `/api/import/preview` |
 | POST | `/api/import/commit` |
+
+## Report
+
+| Method | Path |
+|---|---|
+| GET | `/api/export/planner` |
+| GET | `/api/export/report` |

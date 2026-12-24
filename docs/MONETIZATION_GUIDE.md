@@ -14,3 +14,6 @@ A purchase buys one month or one year. Buying the same plan again extends it; a 
 
 ## Not built
 Automatic renewal, refunds, invoices and tax, coupons, regional prices, app store purchases. Google Play and Apple have their own rules for selling digital subscriptions; the mobile app sells nothing.
+
+## Renewals and store purchases
+Web: Razorpay one-off links and, when plan ids are configured, renewing subscriptions with cancel at period end. Phones: App Store and Google Play subscriptions checked by the server. A full refund of a one-off web payment removes the time bought. None of this has been run against a real payment service or store.
