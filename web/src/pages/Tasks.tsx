@@ -31,6 +31,13 @@ export default function Tasks() {
             </span>
             {t.dueDate && <span className={t.dueDate < today && t.status !== 'DONE' ? 'warn' : 'muted'}>{t.dueDate}</span>}
             <span className="tag">P{t.priority}</span>
+            {t.status === 'DELEGATED' && <span className="tag">with {t.delegatedTo || 'someone'}</span>}
+            {t.status === 'DELEGATED'
+              ? <button className="link" onClick={() => update.mutate({ ...t, status: 'TODO', delegatedTo: null })}>Take back</button>
+              : t.status !== 'DONE' && <button className="link" onClick={() => {
+                const who = prompt(`Who will do "${t.title}"?`)?.trim().slice(0, 80);
+                if (who) update.mutate({ ...t, status: 'DELEGATED', delegatedTo: who });
+              }}>Delegate</button>}
             <button className="link danger" onClick={() => remove.mutate(t.id)}>Delete</button>
           </li>
         ))}

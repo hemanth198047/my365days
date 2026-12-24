@@ -43,6 +43,9 @@ public class Reminders {
                     ws, today.minusDays(6)).isEmpty())
                 add(items, "weekly:" + today, "Your weekly review is due");
         }
+        // Plan expiry is told even when schedule reminders are off: nothing renews by itself.
+        db.find("select plan, plan_until::date as until from app_user where id = ? and plan <> 'FREE' and plan_until > now() and plan_until < now() + interval '7 days'", user)
+                .ifPresent(r -> add(items, "renew:" + r.get("until"), "Your " + r.get("plan").toString().toLowerCase(Locale.ROOT) + " plan ends on " + r.get("until") + ". Renew under Connect if you want to keep it."));
         var snoozed = db.rows("select reminder_key from reminder_snooze where workspace_id = ? and until > now()", ws)
                 .stream().map(r -> r.get("reminderKey")).toList();
         items.removeIf(i -> snoozed.contains(i.get("key")));

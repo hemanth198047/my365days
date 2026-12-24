@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api';
+import GoalTracking from './GoalTracking';
+import Starters from './Starters';
 import { Err, Field, formData, nice, Page, State, useGet, useSave } from '../ui';
 
 const LEVELS = ['LIFETIME', 'YEARS_25', 'YEARS_10', 'YEARS_5', 'YEARS_3', 'YEAR', 'HALF_YEAR', 'QUARTER', 'MONTH', 'WEEK'];
@@ -57,12 +59,12 @@ export default function Goals() {
               <span className="tag">{nice(g.status)}</span>
               {g.dueDate && <span className="muted">due {g.dueDate}</span>}
               <button className="link" onClick={() => setEdit(g)}>Edit</button>
-              <button className="link" aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? undefined : g.id)}>Milestones</button>
+              <button className="link" aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? undefined : g.id)}>Track</button>
               <button className="link" onClick={() => setEdit({ parentId: g.id, level: LEVELS[Math.min(LEVELS.indexOf(g.level) + 1, 9)] })}>Add sub-goal</button>
             </div>
             <progress max={100} value={g.progress} aria-label={`${g.title} progress`} />
             <div className="muted">{g.progress}%{g.taskCount > 0 && ` · ${g.taskDone} of ${g.taskCount} tasks done`}{g.successCriteria && ` · Success: ${g.successCriteria}`}</div>
-            {open === g.id && <Extras goal={g} goals={goals} />}
+            {open === g.id && <><GoalTracking goalId={g.id} /><Extras goal={g} goals={goals} /></>}
             {tree(g.id)}
           </li>
         ))}
@@ -96,6 +98,7 @@ export default function Goals() {
           <Err e={save.error || remove.error} />
         </form>
       )}
+      <Starters />
       <State q={q} empty="No goals yet. Start with one goal for the year." />
       {tree(null)}
     </Page>

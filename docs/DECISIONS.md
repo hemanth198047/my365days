@@ -14,3 +14,5 @@
 13. **Payment links, not stored cards**: Razorpay hosts payment; a plan changes only on a signed webhook. One-off periods, no auto-renewal.
 14. **Connections import one way**: read-only, tokens encrypted, never presented as working until configured.
 15. **Schedules are built by fixed rules, not by a model**: the same inputs give the same blocks, limits are guaranteed, and it works without AI. Results are proposals that reuse replan approve and undo.
+16. **A pace comparison, not a probability**: there is no outcome data to calibrate a percentage, so goals show expected against recorded progress with the assumption stated.
+17. **Activity log records actions, not content**: method, path, outcome and address, kept a year and deleted with the account.

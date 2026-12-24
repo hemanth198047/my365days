@@ -22,13 +22,15 @@ public class NotifyController {
     public record Target(@NotBlank @Pattern(regexp = "WEB|EXPO") String kind, @NotBlank @Size(max = 1000) String address) {}
 
     private final Db db;
+    private final com.my365days.core.Audit audit;
     private final Current current;
     private final Mailer mail;
     private final Push push;
     private final PasswordEncoder passwords;
     private final String appUrl;
 
-    NotifyController(Db db, Current current, Mailer mail, Push push, PasswordEncoder passwords, @Value("${app-url}") String appUrl) {
+    NotifyController(Db db, Current current, Mailer mail, Push push, PasswordEncoder passwords, @Value("${app-url}") String appUrl, com.my365days.core.Audit audit) {
+        this.audit = audit;
         this.db = db;
         this.current = current;
         this.mail = mail;
@@ -51,12 +53,13 @@ public class NotifyController {
 
     @PostMapping("/auth/reset")
     @Transactional
-    public void reset(@Valid @RequestBody Reset r) {
+    public void reset(@Valid @RequestBody Reset r, jakarta.servlet.http.HttpServletRequest request) {
         UUID user = consume(r.token(), "RESET");
         db.update("update app_user set password_hash = ?, email_verified_at = coalesce(email_verified_at, now()) where id = ?",
                 passwords.encode(r.password()), user);
         db.update("delete from refresh_token where user_id = ?", user);
         db.update("delete from push_target where user_id = ?", user);
+        audit.record(user, "Password reset", 200, request.getRemoteAddr());
     }
 
     @PostMapping("/auth/verify")

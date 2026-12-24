@@ -15,7 +15,7 @@
 
 ## Known weaknesses
 - The web app keeps tokens in browser storage, so a script injection would expose them.
-- No audit log.
+- The activity log covers sign-ins and sensitive account actions only, not every data change. It is stored in the same database, so anyone with database access can alter it.
 - Rate limits and reminder delivery assume one server instance.
 - No account lockout. Registration reveals whether an email is already registered.
 - Disconnecting a service deletes the stored token but does not revoke it at the service.

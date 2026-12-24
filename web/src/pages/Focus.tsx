@@ -1,9 +1,34 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { Err, Field, formData, Page, State, useGet, useSave } from '../ui';
 import { useNow } from './Today';
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+/** A countdown between sessions. It lives only on this screen and is not recorded as focus time. */
+function Break() {
+  const [end, setEnd] = useState<number>();
+  const now = useNow(500);
+  const left = end ? Math.max(0, Math.round((end - now.getTime()) / 1000)) : 0;
+  const told = useRef<number>(undefined);
+  useEffect(() => {
+    if (end && left === 0 && told.current !== end) {
+      told.current = end;
+      if ('Notification' in window && Notification.permission === 'granted') new Notification('Break finished');
+    }
+  }, [end, left]);
+  return (
+    <section className="panel">
+      <strong>Take a break</strong>
+      {end && <div className="timer" role="timer">{clock(left)}</div>}
+      {end && left === 0 && <p role="alert">Break is over.</p>}
+      <div className="row">
+        {[5, 10, 15].map((m) => <button key={m} onClick={() => setEnd(Date.now() + m * 60_000)}>{m} minutes</button>)}
+        {end && <button className="link" onClick={() => setEnd(undefined)}>Stop</button>}
+      </div>
+    </section>
+  );
+}
 
 export default function Focus() {
   const active = useGet('/focus/active');
@@ -59,6 +84,7 @@ export default function Focus() {
           <button className="primary">Start</button>
         </form>
       )}
+      {!s && <Break />}
       <Err e={start.error || act.error} />
       {history.data && <>
         <h2>History</h2>

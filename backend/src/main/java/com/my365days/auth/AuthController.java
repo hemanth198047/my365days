@@ -33,6 +33,7 @@ public class AuthController {
                           @Size(min = 3, max = 3) String currency) {}
 
     private final Db db;
+    private final com.my365days.core.Audit audit;
     private final Current current;
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
@@ -43,7 +44,8 @@ public class AuthController {
 
     AuthController(Db db, Current current, PasswordEncoder passwords, JwtEncoder jwt, RoutineSeeder seeder,
                    @Value("${app.access-token-minutes}") long accessMinutes,
-                   @Value("${app.refresh-token-days}") long refreshDays) {
+                   @Value("${app.refresh-token-days}") long refreshDays, com.my365days.core.Audit audit) {
+        this.audit = audit;
         this.db = db;
         this.current = current;
         this.passwords = passwords;
@@ -72,10 +74,11 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public Tokens login(@Valid @RequestBody Login r) {
+    public Tokens login(@Valid @RequestBody Login r, jakarta.servlet.http.HttpServletRequest request) {
         var user = db.find("select id, password_hash from app_user where email = ?", r.email().trim().toLowerCase(Locale.ROOT));
         // Always run one hash comparison so response time does not reveal whether the email exists.
         boolean ok = passwords.matches(r.password(), user.map(u -> (String) u.get("passwordHash")).orElse(dummyHash));
+        user.ifPresent(u -> audit.record((UUID) u.get("id"), ok ? "Signed in" : "Failed sign-in", ok ? 200 : 401, request.getRemoteAddr()));
         if (user.isEmpty() || !ok) throw new ApiException(HttpStatus.UNAUTHORIZED, "Email or password is incorrect");
         return issue((UUID) user.get().get("id"));
     }

@@ -21,12 +21,14 @@ import Schedule from './pages/Schedule';
 import Search from './pages/Search';
 import Day from './pages/Day';
 import Goals from './pages/Goals';
+import Roles from './pages/Roles';
 import Tasks from './pages/Tasks';
 import Routines from './pages/Routines';
 import Settings from './pages/Settings';
 
 export const routes: { path: string; label: string; element: ReactElement }[] = [
   { path: '/today', label: 'Today', element: <Today /> },
+  { path: '/roles', label: 'My roles', element: <Roles /> },
   { path: '/start', label: 'Get started', element: <Start /> },
   { path: '/build', label: 'Build schedule', element: <Builder /> },
   { path: '/daily', label: 'Daily log', element: <Daily /> },

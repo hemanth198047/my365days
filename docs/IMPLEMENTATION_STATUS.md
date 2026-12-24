@@ -165,6 +165,16 @@
 | F159 | Weekly sessions for goals and earliest task dates | API checked | yes | yes | no | session names are generic until renamed |
 | F160 | AI and template plans lead into daily blocks | Template API checked; AI stub checked | yes | yes | no |  |
 | F161 | Open-time check on goal breakdown | API checked | yes | yes | no | compares hours only |
+| F162 | Goal key results drive progress | API and browser checked | yes | yes | no |  |
+| F163 | Goal revision history | API and browser checked | yes | yes | no | no restore of an old version |
+| F164 | Pace forecast | Unit and browser checked | yes | yes | no | steady-pace arithmetic, not a probability |
+| F165 | Goal risks and evidence | API and browser checked | yes | yes | no | links only, no file attachments; no budget or resources |
+| F166 | Account activity log | API and browser checked | yes | yes | no | family and record edits partly covered; no administrator view |
+| F167 | Dashboards per role | Browser checked for one role | yes | yes | no | built from existing records; not configurable |
+| F168 | Starter goal templates | API checked for all twelve | yes | yes | no | generic content; no routines or marketplace |
+| F169 | Quarter and half-year views | Browser checked | yes | yes | no |  |
+| F170 | Delegate a task and break timer | Browser checked | yes | yes | no | the other person is a name, not an account |
+| F171 | Plan expiry reminder | API checked | yes | yes | no | no automatic renewal or app store purchase |
 
 ## Still to do
 **Testing and hardening:** more automated tests, authorization tests, security review, using every screen, PowerShell scripts, a device run of the mobile app.

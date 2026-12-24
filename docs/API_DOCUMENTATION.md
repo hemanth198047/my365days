@@ -12,6 +12,7 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 
 | Method | Path |
 |---|---|
+| GET | `/api/account/activity` |
 | GET | `/api/account/export` |
 | POST | `/api/account/delete` |
 
@@ -187,6 +188,20 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | POST | `/api/goals/{goalId}/depends-on/{other}` |
 | DELETE | `/api/goals/{goalId}/depends-on/{other}` |
 
+## GoalTracking
+
+| Method | Path |
+|---|---|
+| GET | `/api/goals/{goalId}/tracking` |
+| POST | `/api/goals/{goalId}/key-results` |
+| PUT | `/api/goals/{goalId}/key-results/{id}` |
+| DELETE | `/api/goals/{goalId}/key-results/{id}` |
+| POST | `/api/goals/{goalId}/risks` |
+| PUT | `/api/goals/{goalId}/risks/{id}` |
+| DELETE | `/api/goals/{goalId}/risks/{id}` |
+| POST | `/api/goals/{goalId}/evidence` |
+| DELETE | `/api/goals/{goalId}/evidence/{id}` |
+
 ## Module
 
 | Method | Path |
@@ -293,6 +308,13 @@ JSON over HTTP under `/api`. This list is generated from the controllers; reques
 | PUT | `/api/routines/{id}/blocks` |
 | DELETE | `/api/routines` |
 | PUT | `/api/routines/override/{day}` |
+
+## Starter
+
+| Method | Path |
+|---|---|
+| GET | `/api/starters` |
+| POST | `/api/starters/{id}/apply` |
 
 ## Task
 

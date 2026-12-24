@@ -17,3 +17,4 @@ No version has been released.
 - Day grid, multi-year view, voice, template library (F131-F140).
 - Remaining mobile screens and focus timer (F141-F151).
 - Guided setup, schedule builder and daily blocks from goal plans (F152-F161).
+- Goal key results, history, pace forecast, risks and evidence; activity log; role dashboards; starter templates; quarter and half-year views; delegation, break timer and plan expiry reminder (F162-F171).

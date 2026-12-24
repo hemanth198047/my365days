@@ -1,5 +1,6 @@
 import NotificationSettings from './NotificationSettings';
 import PasswordForm from './PasswordForm';
+import Activity from './Activity';
 import { useState } from 'react';
 import { api, download, setTokens, signOut } from '../api';
 import { Err, Field, formData, hm, nice, Page, State, toMin, useGet, useSave } from '../ui';
@@ -90,6 +91,7 @@ export default function Settings() {
       ))}
       <NotificationSettings />
       <PasswordForm />
+      <Activity />
       <DataAndReminders />
     </Page>
   );
