@@ -49,7 +49,7 @@ export function tone(category: string) {
   if (c.includes('second income') || c.includes('software')) return 'side';
   if (c.includes('official') || c.includes('school')) return 'work';
   if (c.includes('learn') || c.includes('study')) return 'learn';
-  if (c.includes('shop') || c.includes('store') || c.includes('abhis')) return 'biz';
+  if (c.includes('shop') || c.includes('store')) return 'biz';
   if (c.includes('family') || c.includes('dinner')) return 'family';
   if (c.includes('health') || c.includes('lunch') || c.includes('meal')) return 'health';
   return 'other';

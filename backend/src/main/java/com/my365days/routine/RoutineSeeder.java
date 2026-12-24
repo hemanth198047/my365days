@@ -29,6 +29,12 @@ public class RoutineSeeder {
     }
 
     public void seed(UUID workspace) {
+        // Default 60 minute focus routine from the planner template.
+        int[] ends = {3, 5, 25, 30, 50, 55, 58, 60};
+        String[] steps = {"Settle, clear distractions", "Write one outcome and next action", "Work on the highest-priority task",
+                "Move, rest eyes, drink water", "Continue focused work", "Test or check the result", "Write result and next step", "Close tools and transition"};
+        for (int i = 0, from = 0; i < ends.length; from = ends[i++])
+            db.update("insert into focus_step(workspace_id, start_second, end_second, routine) values (?,?,?,?)", workspace, from * 60, ends[i] * 60, steps[i]);
         for (Seed s : seeds) {
             UUID id = UUID.randomUUID();
             db.update("insert into routine(id, workspace_id, name, variant, weekdays) values (?,?,?,?,?)",
