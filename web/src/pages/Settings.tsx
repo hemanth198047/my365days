@@ -2,6 +2,7 @@ import NotificationSettings from './NotificationSettings';
 import PasswordForm from './PasswordForm';
 import Activity from './Activity';
 import Appearance from './Appearance';
+import Privacy from './Privacy';
 import { api, download, setTokens, signOut } from '../api';
 import { Err, Field, formData, hm, nice, Page, State, toMin, useGet, useSave } from '../ui';
 
@@ -65,6 +66,7 @@ export default function Settings() {
         </form>
       )}
       <Appearance />
+      <Privacy />
       <h2>Roles</h2>
       <p className="muted">Add one profile for each role you hold.</p>
       <Err e={saveProfile.error || remove.error} />

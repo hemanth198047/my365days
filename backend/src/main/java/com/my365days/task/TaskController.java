@@ -47,7 +47,11 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public void update(@PathVariable UUID id, @Valid @RequestBody Task t) {
+    public void update(@PathVariable UUID id, @Valid @RequestBody Task t,
+                       @RequestParam(required = false) java.time.Instant seen) {
+        // A change made from an older copy, such as one queued offline, is refused rather than overwriting newer work.
+        if (seen != null && db.find("select 1 from task where id = ? and workspace_id = ? and updated_at > ?", id, current.workspace(), seen.plusMillis(1)).isPresent())
+            throw new ApiException(org.springframework.http.HttpStatus.CONFLICT, "This task was changed elsewhere since you opened it");
         db.require(db.update("""
                 update task set goal_id=?, title=?, notes=?, category=?, status=?, priority=?, due_date=?, estimate_min=?,
                   delegated_to=?, evidence=?, preferred_time=?, updated_at=now() where id=? and workspace_id=?""", values(id, t)));

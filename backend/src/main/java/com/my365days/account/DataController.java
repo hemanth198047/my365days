@@ -28,8 +28,13 @@ public class DataController {
     private final PasswordEncoder passwords;
 
     private final FamilyService families;
+    private final com.my365days.modules.JournalSeal journal;
+    private final com.fasterxml.jackson.databind.ObjectMapper mapper;
 
-    DataController(Db db, Current current, PasswordEncoder passwords, FamilyService families) {
+    DataController(Db db, Current current, PasswordEncoder passwords, FamilyService families,
+                   com.my365days.modules.JournalSeal journal, com.fasterxml.jackson.databind.ObjectMapper mapper) {
+        this.journal = journal;
+        this.mapper = mapper;
         this.families = families;
         this.db = db;
         this.current = current;
@@ -49,12 +54,28 @@ public class DataController {
         out.put("account", db.one("select email, display_name, timezone, currency, created_at from app_user where id = ?", current.user()));
         // Table names are the constants above. to_jsonb keeps jsonb columns readable.
         for (String t : TABLES) out.put(t, json("select to_jsonb(x)::text as j from " + t + " x where workspace_id = ?", ws));
+        // Journal entries are sealed in the database but the owner's export reads normally.
+        out.put("module_record", db.rows("select to_jsonb(x)::text as j from module_record x where workspace_id = ?", ws).stream().map(r -> {
+            try {
+                Map<String, Object> row = mapper.readValue((String) r.get("j"), new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {});
+                if (row.get("data") instanceof Map<?, ?> d) {
+                    @SuppressWarnings("unchecked") Map<String, Object> data = (Map<String, Object>) d;
+                    journal.open(data);
+                }
+                return row;
+            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+                throw new IllegalStateException(e);
+            }
+        }).toList());
         out.put("routine_block", json("select to_jsonb(x)::text as j from routine_block x join routine r on r.id = x.routine_id where r.workspace_id = ?", ws));
         for (String t : List.of("milestone", "goal_dependency", "key_result", "goal_risk", "goal_evidence", "goal_history", "goal_file"))
             out.put(t, json("select to_jsonb(x)::text as j from " + t + " x join goal g on g.id = x.goal_id where g.workspace_id = ?", ws));
         out.put("family_item", json("select to_jsonb(x)::text as j from family_item x join family_member m on m.id = x.created_by where m.workspace_id = ?", ws));
         out.put("routine_template", json("select to_jsonb(x)::text as j from routine_template x join workspace w on w.owner_id = x.owner_id where w.id = ?", ws));
         out.put("task_dependency", json("select to_jsonb(x)::text as j from task_dependency x join task t on t.id = x.task_id where t.workspace_id = ?", ws));
+        out.put("consent_event", json("select to_jsonb(x)::text as j from consent_event x where workspace_id = ?", ws));
+        out.put("subscription", json("select to_jsonb(x)::text as j from subscription x join workspace w on w.owner_id = x.user_id where w.id = ?", ws));
+        out.put("payment", json("select to_jsonb(x)::text as j from payment x join workspace w on w.owner_id = x.user_id where w.id = ?", ws));
         out.put("audit_event", json("select to_jsonb(x)::text as j from audit_event x join workspace w on w.owner_id = x.user_id where w.id = ?", ws));
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"my365days-data.json\"").body(out);
     }

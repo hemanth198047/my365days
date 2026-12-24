@@ -2,13 +2,13 @@ import { useState } from 'react';
 import TaskMore from './TaskMore';
 import { Dictate } from '../voice';
 import { api } from '../api';
-import { Err, formData, iso, Page, State, useGet, useSave } from '../ui';
+import { Err, formData, iso, Page, State, useGet, useSave, seen } from '../ui';
 
 export default function Tasks() {
   const q = useGet<any[]>('/tasks');
   const goals = useGet<any[]>('/goals');
   const add = useSave((t: any) => api('/tasks', 'POST', t));
-  const update = useSave((t: any) => api(`/tasks/${t.id}`, 'PUT', t));
+  const update = useSave((t: any) => api(`/tasks/${t.id}${seen(t)}`, 'PUT', t));
   const remove = useSave((id: string) => api(`/tasks/${id}`, 'DELETE'));
   const today = iso(new Date());
   const [more, setMore] = useState<string>();

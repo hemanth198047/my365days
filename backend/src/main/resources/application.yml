@@ -59,6 +59,18 @@ payments:
   # PLAN:PERIOD:amount in the smallest unit, comma separated, for example PREMIUM:MONTH:19900
   prices: ${BILLING_PRICES:}
   base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
+  # PLAN:PERIOD:razorpay_plan_id for renewing subscriptions, comma separated.
+  subscription-plans: ${RAZORPAY_SUBSCRIPTION_PLANS:}
+store:
+  # In-app purchases. product_id:PLAN, comma separated. Each store stays off until its own keys are set.
+  products: ${STORE_PRODUCTS:}
+  apple-issuer-id: ${APPLE_ISSUER_ID:}
+  apple-key-id: ${APPLE_KEY_ID:}
+  apple-private-key: ${APPLE_PRIVATE_KEY:}
+  apple-bundle-id: ${APPLE_BUNDLE_ID:}
+  apple-sandbox: ${APPLE_SANDBOX:false}
+  google-package: ${GOOGLE_PLAY_PACKAGE:}
+  google-service-account: ${GOOGLE_PLAY_SERVICE_ACCOUNT:}
 connect:
   # 32 random bytes in base64 (openssl rand -base64 32). Encrypts stored access tokens.
   token-key: ${TOKEN_KEY:}

@@ -1,5 +1,6 @@
 import Services from './Services';
 import Billing from './Billing';
+import Subscriptions from './Subscriptions';
 import { useState } from 'react';
 import { api, download, raw } from '../api';
 import { Err, iso, Page, useGet, useSave } from '../ui';
@@ -46,7 +47,8 @@ export default function Connect() {
         <Services />
         {p && <><h2>Your plan</h2>
           <p>{p.enforced ? <>{p.effective.toLowerCase()} {p.trialEnds && new Date(p.trialEnds) > new Date() && `(trial until ${new Date(p.trialEnds).toLocaleDateString()})`}</> : 'Every feature is open on this server.'}</p>
-          <Billing /></>}
+          <Billing />
+          <Subscriptions /></>}
       </section>
       <h2>Monthly report</h2>
       <div className="row no-print"><input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" />

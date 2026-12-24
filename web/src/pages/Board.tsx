@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
-import { Err, nice, Page, State, useGet, useSave } from '../ui';
+import { Err, nice, Page, State, useGet, useSave, seen } from '../ui';
 
 const COLUMNS = ['TODO', 'IN_PROGRESS', 'DELEGATED', 'DONE', 'SKIPPED'];
 
@@ -8,7 +8,7 @@ const COLUMNS = ['TODO', 'IN_PROGRESS', 'DELEGATED', 'DONE', 'SKIPPED'];
 export default function Board() {
   const q = useGet<any[]>('/tasks');
   const [dragged, setDragged] = useState<any>(null);
-  const move = useSave(({ task, status }: { task: any; status: string }) => api(`/tasks/${task.id}`, 'PUT', { ...task, status }));
+  const move = useSave(({ task, status }: { task: any; status: string }) => api(`/tasks/${task.id}${seen(task)}`, 'PUT', { ...task, status }));
   return (
     <Page title="Board">
       <State q={q} empty="Add tasks on the Tasks page." />

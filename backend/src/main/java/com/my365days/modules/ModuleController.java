@@ -16,10 +16,13 @@ import org.springframework.web.bind.annotation.*;
 public class ModuleController {
     private final com.my365days.billing.Entitlements entitlements;
     private final Db db;
+    private final JournalSeal seal;
     private final Current current;
     private final ObjectMapper json;
 
-    ModuleController(Db db, Current current, ObjectMapper json, com.my365days.billing.Entitlements entitlements) {
+    ModuleController(Db db, Current current, ObjectMapper json, com.my365days.billing.Entitlements entitlements,
+                     JournalSeal seal) {
+        this.seal = seal;
         this.entitlements = entitlements;
         this.db = db;
         this.current = current;
@@ -52,7 +55,7 @@ public class ModuleController {
         var data = ModuleRules.clean(t, body);
         UUID id = UUID.randomUUID();
         db.update("insert into module_record(id, workspace_id, type, parent_id, day, data) values (?,?,?,?,?,?::jsonb)",
-                id, current.workspace(), type, parent(t, body), day(t, data), write(data));
+                id, current.workspace(), type, parent(t, body), day(t, data), write(type.equals("journal") ? seal.close(data) : data));
         return Map.of("id", id);
     }
 
@@ -64,7 +67,7 @@ public class ModuleController {
         var old = read(one(type, id));
         if (old.containsKey("done")) data.put("done", old.get("done"));
         db.update("update module_record set parent_id=?, day=?, data=?::jsonb where id=? and workspace_id=?",
-                parent(t, body), day(t, data), write(data), id, current.workspace());
+                parent(t, body), day(t, data), write(type.equals("journal") ? seal.close(data) : data), id, current.workspace());
     }
 
     @DeleteMapping("/records/{type}/{id}")
@@ -273,7 +276,9 @@ public class ModuleController {
 
     private Map<String, Object> read(Map<String, Object> row) {
         try {
-            return json.readValue((String) row.get("data"), new TypeReference<LinkedHashMap<String, Object>>() {});
+            Map<String, Object> data = json.readValue((String) row.get("data"), new TypeReference<LinkedHashMap<String, Object>>() {});
+            seal.open(data);
+            return data;
         } catch (JsonProcessingException e) {
             throw new IllegalStateException(e);
         }

@@ -53,6 +53,9 @@ public class AiController {
         UUID ws = current.workspace();
         ai.settings(ws);
         if (!AiService.CATEGORIES.containsAll(s.shared())) throw ApiException.bad("Unknown data category");
+        if (!ai.shared(ws).equals(new LinkedHashSet<>(s.shared())))
+            db.update("insert into consent_event(id, workspace_id, kind, detail) values (?,?,'AI_SHARING',?)",
+                    UUID.randomUUID(), ws, s.shared().isEmpty() ? "nothing" : String.join(", ", new TreeSet<>(s.shared())));
         db.update("update ai_settings set shared=?, daily_requests=?, monthly_tokens=?, coaching_style=? where workspace_id=?",
                 String.join(",", s.shared()), s.dailyRequests(), s.monthlyTokens(), s.coachingStyle(), ws);
     }

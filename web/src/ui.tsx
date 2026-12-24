@@ -54,3 +54,6 @@ export function tone(category: string) {
   if (c.includes('health') || c.includes('lunch') || c.includes('meal')) return 'health';
   return 'other';
 }
+
+/** Lets the server refuse a change made from a copy that is out of date. */
+export const seen = (row: { updatedAt?: string }) => (row.updatedAt ? `?seen=${encodeURIComponent(row.updatedAt)}` : '');

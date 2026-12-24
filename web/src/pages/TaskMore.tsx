@@ -1,10 +1,10 @@
 import { api } from '../api';
-import { Err, useGet, useSave } from '../ui';
+import { Err, useGet, useSave, seen } from '../ui';
 
 /** When a task is best done, what it waits for, and why it matters. */
 export default function TaskMore({ task, tasks }: { task: any; tasks: any[] }) {
   const why = useGet(`/tasks/${task.id}/why`);
-  const update = useSave((v: any) => api(`/tasks/${task.id}`, 'PUT', { ...task, ...v }));
+  const update = useSave((v: any) => api(`/tasks/${task.id}${seen(task)}`, 'PUT', { ...task, ...v }));
   const link = useSave(({ id, method }: { id: string; method: string }) => api(`/tasks/${task.id}/depends-on/${id}`, method));
   const waits: string[] = task.dependsOn ? task.dependsOn.split(',') : [];
   return (
