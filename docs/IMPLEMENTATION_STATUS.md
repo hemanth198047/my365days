@@ -43,7 +43,17 @@
 | F38 | Memory: add, correct, disable, delete | Coded | yes | yes | no | entered by the user; the coach does not add memories |
 | F39 | Onboarding questions | Builds | yes | yes | no | seven fixed questions, not a generated conversation |
 | F40 | AI draft of review summary | Builds | yes | yes | no | draft is not saved until the user saves the review |
+| F41 | Family space and single-use invitations | Checked | yes | yes | no | code is shared by hand; no email invites |
+| F42 | Family roles and member management | Child restrictions checked | yes | yes | no | age is not verified; the inviter picks the role |
+| F43 | Shared events | Coded | yes | yes | no | list only; not copied into personal plans |
+| F44 | Shared tasks and chores | Checked | yes | yes | no | no repeating chores |
+| F45 | Family goals | Builds | yes | yes | no | manual progress |
+| F46 | Shopping list and notes | Builds | yes | yes | no |  |
+| F47 | Busy-time sharing, off by default | Checked | yes | yes | no | times only |
+| F48 | Shared budget and expenses | Checked | yes | yes | no | expense rows are the member's own entries |
+| F49 | Child and teen limits | Child checked | yes | yes | no | no parental view into private planners, by design |
+| F50 | Leave, remove, admin handover; export and deletion | Sole-admin deletion checked | yes | yes | no | handover to another adult not checked |
 
 ## Not started
-Batches 5 to 11 in `IMPLEMENTATION_PLAN.md`: family, student, work and business, learning and wellness, offline and mobile,
+Batches 6 to 11 in `IMPLEMENTATION_PLAN.md`: student, work and business, learning and wellness, offline and mobile,
 commercial features, hardening and testing.

@@ -10,6 +10,7 @@ import Calendar from './pages/Calendar';
 import Replan from './pages/Replan';
 import Reviews from './pages/Reviews';
 import Coach from './pages/Coach';
+import Family from './pages/Family';
 import Day from './pages/Day';
 import Goals from './pages/Goals';
 import Tasks from './pages/Tasks';
@@ -23,6 +24,7 @@ export const routes: { path: string; label: string; element: ReactElement }[] = 
   { path: '/calendar', label: 'Calendar', element: <Calendar /> },
   { path: '/replan', label: 'Replan', element: <Replan /> },
   { path: '/coach', label: 'Coach', element: <Coach /> },
+  { path: '/family', label: 'Family', element: <Family /> },
   { path: '/goals', label: 'Goals', element: <Goals /> },
   { path: '/tasks', label: 'Tasks', element: <Tasks /> },
   { path: '/routines', label: 'Routines', element: <Routines /> },

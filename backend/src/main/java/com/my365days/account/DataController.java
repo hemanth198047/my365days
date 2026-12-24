@@ -1,12 +1,14 @@
 package com.my365days.account;
 
 import com.my365days.core.*;
+import com.my365days.family.FamilyService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 /** Full data export and permanent account deletion. */
@@ -18,13 +20,17 @@ public class DataController {
     private static final List<String> TABLES = List.of("profile", "goal", "task", "routine", "planned_day", "time_block", "daily_plan",
             "daily_track", "financial_entry", "financial_target", "weekly_review", "periodic_review", "focus_session", "focus_step",
             "plan_change", "routine_override", "reminder_snooze",
-            "ai_settings", "ai_usage", "ai_message", "ai_memory", "ai_proposal");
+            "ai_settings", "ai_usage", "ai_message", "ai_memory", "ai_proposal",
+            "family_member");
 
     private final Db db;
     private final Current current;
     private final PasswordEncoder passwords;
 
-    DataController(Db db, Current current, PasswordEncoder passwords) {
+    private final FamilyService families;
+
+    DataController(Db db, Current current, PasswordEncoder passwords, FamilyService families) {
+        this.families = families;
         this.db = db;
         this.current = current;
         this.passwords = passwords;
@@ -40,13 +46,16 @@ public class DataController {
         out.put("routine_block", json("select to_jsonb(x)::text as j from routine_block x join routine r on r.id = x.routine_id where r.workspace_id = ?", ws));
         for (String t : List.of("milestone", "goal_dependency"))
             out.put(t, json("select to_jsonb(x)::text as j from " + t + " x join goal g on g.id = x.goal_id where g.workspace_id = ?", ws));
+        out.put("family_item", json("select to_jsonb(x)::text as j from family_item x join family_member m on m.id = x.created_by where m.workspace_id = ?", ws));
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"my365days-data.json\"").body(out);
     }
 
     @PostMapping("/delete")
+    @Transactional
     public void delete(@Valid @RequestBody Delete d) {
         var user = db.one("select password_hash from app_user where id = ?", current.user());
         if (!passwords.matches(d.password(), (String) user.get("passwordHash"))) throw ApiException.bad("The password is incorrect");
+        families.detach(current.workspace());
         db.update("delete from app_user where id = ?", current.user());
     }
 

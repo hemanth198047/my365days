@@ -7,3 +7,4 @@
 6. **Profile data stays out of the repository**: personal plans enter only through import.
 7. **AI is optional and advisory**: configured only by server environment. Data is shared per category, none by default. Model output is validated and becomes a proposal; it never writes to the planner on its own.
 8. **Plain HTTP client for providers**: one small class instead of four SDKs.
+9. **Family data is separate**: family tables are reached through the caller's membership (itself found by `Current.workspace()`). Private planner data stays in personal workspaces; only busy times and expenses a member chooses to share cross over.
