@@ -2,7 +2,7 @@
 
 A personal and family life planning and execution app: Spring Boot API, PostgreSQL, React web client.
 
-**Status:** under construction, not tested. See `docs/IMPLEMENTATION_STATUS.md`.
+**Status:** most features coded, full testing not yet done. See `docs/IMPLEMENTATION_STATUS.md`.
 
 ## Run locally
 ```sh

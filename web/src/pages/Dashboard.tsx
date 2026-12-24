@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Page, State, useGet } from '../ui';
+import Scores, { Bars } from './Scores';
 
 export const YearPick = ({ year, set }: { year: number; set: (y: number) => void }) => (
   <div className="row"><button onClick={() => set(year - 1)} aria-label="Previous year">‹</button><strong>{year}</strong>
@@ -18,6 +19,7 @@ export default function Dashboard() {
   return (
     <Page title="Dashboard" actions={<YearPick year={year} set={setYear} />}>
       <State q={q} />
+      <Scores />
       {d && <>
         <div className="stats">
           <div><b>{d.calendar.days}</b><span>days</span></div>
@@ -37,6 +39,11 @@ export default function Dashboard() {
             </div>
           );
         })}
+        <Bars title="Recorded net by month" format={money} rows={MONTHS.map((m, i) => {
+          const c = d.money.filter((r: any) => r.month === i + 1);
+          return { label: m, value: sum(c, 'revenue') - sum(c, 'expense') };
+        })} />
+        <Bars title="Planned hours by area" format={(n) => `${money(n)} h`} rows={areas.map((a) => ({ label: a, value: sum(d.hours.filter((h: any) => h.area === a), 'planned') }))} />
         <h2>Month by month</h2>
         <div className="table-wrap"><table>
           <thead><tr><th>Month</th><th>Days logged</th><th>Planned h</th><th>Actual h</th><th>Revenue</th><th>Expense</th><th>Net</th></tr></thead>

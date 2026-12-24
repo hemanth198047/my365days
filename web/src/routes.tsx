@@ -13,6 +13,10 @@ import Coach from './pages/Coach';
 import Family from './pages/Family';
 import Area from './pages/Area';
 import Connect from './pages/Connect';
+import Board from './pages/Board';
+import Roadmap from './pages/Roadmap';
+import Schedule from './pages/Schedule';
+import Search from './pages/Search';
 import Day from './pages/Day';
 import Goals from './pages/Goals';
 import Tasks from './pages/Tasks';
@@ -23,12 +27,16 @@ export const routes: { path: string; label: string; element: ReactElement }[] = 
   { path: '/today', label: 'Today', element: <Today /> },
   { path: '/daily', label: 'Daily log', element: <Daily /> },
   { path: '/plan', label: 'Plan', element: <Day /> },
+  { path: '/schedule', label: 'Schedule', element: <Schedule /> },
   { path: '/calendar', label: 'Calendar', element: <Calendar /> },
   { path: '/replan', label: 'Replan', element: <Replan /> },
   { path: '/coach', label: 'Coach', element: <Coach /> },
   { path: '/family', label: 'Family', element: <Family /> },
   { path: '/goals', label: 'Goals', element: <Goals /> },
   { path: '/tasks', label: 'Tasks', element: <Tasks /> },
+  { path: '/board', label: 'Board', element: <Board /> },
+  { path: '/roadmap', label: 'Roadmap', element: <Roadmap /> },
+  { path: '/search', label: 'Search', element: <Search /> },
   { path: '/routines', label: 'Routines', element: <Routines /> },
   { path: '/focus', label: 'Focus', element: <Focus /> },
   { path: '/dashboard', label: 'Dashboard', element: <Dashboard /> },

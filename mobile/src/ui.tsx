@@ -3,7 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, Vie
 import { change, flush, get } from './api';
 import { queue } from './store';
 
-export const colors = { bg: '#f6f7fb', card: '#ffffff', text: '#111827', muted: '#6b7280', main: '#2563eb', danger: '#b91c1c' };
+export const colors = { bg: '#f6f7fb', card: '#ffffff', text: '#111827', muted: '#6b7280', main: '#0b6e69', danger: '#b91c1c' };
 
 export const hm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 export const today = () => {

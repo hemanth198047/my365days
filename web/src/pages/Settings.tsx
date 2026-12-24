@@ -1,3 +1,4 @@
+import PasswordForm from './PasswordForm';
 import { useState } from 'react';
 import { api, download, setTokens, signOut } from '../api';
 import { Err, Field, formData, hm, nice, Page, State, toMin, useGet, useSave } from '../ui';
@@ -86,6 +87,7 @@ export default function Settings() {
             {p.id && !p.isPrimary && <button type="button" className="link danger" onClick={() => remove.mutate(p.id)}>Delete</button>}</div>
         </form>
       ))}
+      <PasswordForm />
       <DataAndReminders />
     </Page>
   );

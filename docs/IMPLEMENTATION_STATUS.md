@@ -1,4 +1,5 @@
 # Status
+2026-12-24: every web page was loaded once in headless Chromium at desktop and phone width with no script errors. Buttons and forms were not exercised.
 "Coded" means it compiles/builds. No automated tests exist yet; full testing is scheduled at the end.
 
 | ID | Feature | Status | Backend | Web | Mobile app | Known limits |
@@ -103,7 +104,20 @@
 | F98 | Monthly report, print or PDF | Data checked empty; page builds | yes | yes | no | uses the browser's print |
 | F99 | Routine sharing by file | Builds | yes | yes | no | no marketplace |
 | F100 | Connections page | Builds | yes | yes | no | no direct integrations; each is shown as not connected |
+| F101 | Week view | Loaded in a headless browser | yes | yes | no | |
+| F102 | Month view | Builds | yes | yes | no | |
+| F103 | Agenda view | Builds | yes | yes | no | |
+| F104 | Task board with drag and drop | Page loads; dragging not tried | yes | yes | no | |
+| F105 | Goal roadmap with pace | Page loads | yes | yes | no | |
+| F106 | Six separate scores | API checked | yes | yes | no | |
+| F107 | Dashboard charts | Page loads; charts not seen with data | yes | yes | no | |
+| F108 | Task, goal, schedule and record search | API checked | yes | yes | no | |
+| F109 | Change password | API checked | yes | yes | no | |
+| F110 | Consistent theme colour and print styles | Builds | yes | yes | no | |
 
-## Not started
-Batch 11 in `IMPLEMENTATION_PLAN.md`: hardening and testing.
-Not built and needing outside accounts: online payments, Google/Microsoft and other direct integrations, email and push notifications.
+## Still to do
+**Testing and hardening (batch 11):** automated tests, authorization tests, security review, using every screen, Docker images, PowerShell scripts, a device run of the mobile app.
+
+**Coding not done, needs outside accounts or keys:** online payments; direct calendar, task and file integrations; email (verification, password reset) and push notifications; a check against a real AI provider; app store builds.
+
+**Coding not done, needs no account:** voice input and output; multi-year and hour or minute calendar views; dragging schedule blocks; a template marketplace; most areas in the mobile app (it covers today, tasks, goals, habits and family lists); specification documents (requirements, database, API, security review, test report).

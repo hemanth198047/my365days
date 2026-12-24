@@ -95,6 +95,20 @@ public class AuthController {
         db.update("delete from refresh_token where token_hash = ?", hash(r.refreshToken()));
     }
 
+    public record Password(@NotBlank String current, @Size(min = 10, max = 72) @NotBlank String next) {}
+
+    /** Changing the password signs out every other device once its short-lived access token runs out. */
+    @PostMapping("/password")
+    @Transactional
+    public Tokens password(@Valid @RequestBody Password p) {
+        UUID user = this.current.user();
+        var row = db.one("select password_hash from app_user where id = ?", user);
+        if (!passwords.matches(p.current(), (String) row.get("passwordHash"))) throw ApiException.bad("The current password is incorrect");
+        db.update("update app_user set password_hash = ? where id = ?", passwords.encode(p.next()), user);
+        db.update("delete from refresh_token where user_id = ?", user);
+        return issue(user);
+    }
+
     @GetMapping("/me")
     public Map<String, Object> me() {
         return db.one("select id, email, display_name, timezone, currency from app_user where id = ?", current.user());
