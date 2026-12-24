@@ -124,6 +124,16 @@
 | F118 | Mobile push through Expo | Request checked with stub | yes | yes | no | app registration comes with the mobile batch |
 | F119 | Notification settings | Builds | yes | yes | no |  |
 | F120 | Push key generator | Checked | yes | yes | no |  |
+| F121 | Razorpay checkout | Stub checked | yes | yes | no | one-off month or year; no auto-renewal, refunds or invoices; never run against Razorpay |
+| F122 | Signed payment webhook | Forged, underpaid, valid and replayed checked | yes | yes | no |  |
+| F123 | Payment history | Coded | yes | yes | no | paid orders only |
+| F124 | Service sign-in with encrypted tokens | Stub checked | yes | yes | no | needs TOKEN_KEY and each service app; never run against the real services |
+| F125 | Google Calendar and Tasks import | Stub checked | yes | yes | no | primary calendar and default list; 90 days; no all-day events |
+| F126 | Outlook calendar and To Do import | Stub checked | yes | yes | no | same limits |
+| F127 | Todoist import | Stub checked | yes | yes | no | open tasks |
+| F128 | Notion import | Stub checked | yes | yes | no | page titles only |
+| F129 | Backup to Google Drive or OneDrive | Google stub checked | yes | yes | no | manual; OneDrive not checked |
+| F130 | Disconnect | Checked | yes | yes | no | already imported tasks are kept |
 
 ## Still to do
 **Testing and hardening (batch 11):** automated tests, authorization tests, security review, using every screen, Docker images, PowerShell scripts, a device run of the mobile app.

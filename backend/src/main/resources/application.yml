@@ -43,3 +43,21 @@ push:
   extra-hosts: ${PUSH_EXTRA_HOSTS:}
   expo-enabled: ${EXPO_PUSH_ENABLED:false}
   expo-url: ${EXPO_PUSH_URL:https://exp.host/--/api/v2/push/send}
+payments:
+  # Razorpay. Off until the keys, webhook secret and at least one price are set.
+  key-id: ${RAZORPAY_KEY_ID:}
+  key-secret: ${RAZORPAY_KEY_SECRET:}
+  webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  currency: ${BILLING_CURRENCY:INR}
+  # PLAN:PERIOD:amount in the smallest unit, comma separated, for example PREMIUM:MONTH:19900
+  prices: ${BILLING_PRICES:}
+  base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
+connect:
+  # 32 random bytes in base64 (openssl rand -base64 32). Encrypts stored access tokens.
+  token-key: ${TOKEN_KEY:}
+  google: { id: "${GOOGLE_CLIENT_ID:}", secret: "${GOOGLE_CLIENT_SECRET:}" }
+  microsoft: { id: "${MICROSOFT_CLIENT_ID:}", secret: "${MICROSOFT_CLIENT_SECRET:}" }
+  todoist: { id: "${TODOIST_CLIENT_ID:}", secret: "${TODOIST_CLIENT_SECRET:}" }
+  notion: { id: "${NOTION_CLIENT_ID:}", secret: "${NOTION_CLIENT_SECRET:}" }
+  # For testing against a local stand-in only.
+  test-base-url: ${CONNECT_TEST_BASE_URL:}

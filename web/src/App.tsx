@@ -7,6 +7,7 @@ import { routes } from './routes';
 import Reminders from './Reminders';
 import Sync from './Sync';
 import EmailLink from './pages/EmailLink';
+import OAuthReturn from './pages/OAuthReturn';
 
 export default function App() {
   const [authed, setAuthed] = useState(signedIn());
@@ -30,6 +31,7 @@ export default function App() {
         <Reminders />
         <Routes>
           {routes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
+          <Route path="/connect/callback/:provider" element={<OAuthReturn />} />
           <Route path="*" element={<Navigate to={routes[0].path} replace />} />
         </Routes>
       </main>

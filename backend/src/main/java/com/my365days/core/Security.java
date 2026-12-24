@@ -37,7 +37,7 @@ public class Security {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/api/health", "/error",
-                                "/api/auth/forgot", "/api/auth/reset", "/api/auth/verify").permitAll()
+                                "/api/auth/forgot", "/api/auth/reset", "/api/auth/verify", "/api/billing/webhook").permitAll()
                         // The unguessable token in the address is the credential for calendar subscriptions.
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/calendar/feed/*").permitAll()
                         .anyRequest().authenticated())

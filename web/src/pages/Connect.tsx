@@ -1,9 +1,9 @@
+import Services from './Services';
+import Billing from './Billing';
 import { useState } from 'react';
 import { api, download, raw } from '../api';
 import { Err, iso, Page, useGet, useSave } from '../ui';
 import { money } from './Dashboard';
-
-const OTHERS = ['Google Calendar', 'Outlook', 'Apple Calendar', 'Google Tasks', 'Microsoft To Do', 'Todoist', 'Notion', 'Google Drive', 'OneDrive'];
 
 export default function Connect() {
   const year = new Date().getFullYear();
@@ -43,12 +43,10 @@ export default function Connect() {
           {pick('/csv/tasks', 'Import tasks (title, dueDate, priority, category, notes)', '.csv,text/csv')}</div>
         {result && <p role="status">{result}</p>}
         <Err e={upload.error || makeFeed.error || stopFeed.error || get.error || clear.error} />
-        <h2>Other services</h2>
-        <p className="muted">Direct connections are not set up. Use .ics or CSV files to move data.</p>
-        <ul className="list">{OTHERS.map((o) => <li key={o} className="row"><span style={{ flex: 1 }}>{o}</span><span className="tag">not connected</span></li>)}</ul>
+        <Services />
         {p && <><h2>Your plan</h2>
           <p>{p.enforced ? <>{p.effective.toLowerCase()} {p.trialEnds && new Date(p.trialEnds) > new Date() && `(trial until ${new Date(p.trialEnds).toLocaleDateString()})`}</> : 'Every feature is open on this server.'}</p>
-          {p.enforced && <p className="muted">Online payment is not available yet. Your data can always be read and exported.</p>}</>}
+          <Billing /></>}
       </section>
       <h2>Monthly report</h2>
       <div className="row no-print"><input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" />
