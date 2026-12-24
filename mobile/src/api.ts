@@ -1,3 +1,4 @@
+import { keepToken, savedToken } from './push';
 import { clearAll, loadSession, queue, recall, remember, saveSession, Session, setQueue } from './store';
 
 let session: Session | null = null;
@@ -27,8 +28,31 @@ export async function signIn(server: string, email: string, password: string) {
   await saveSession(session);
 }
 
+export async function register(server: string, email: string, password: string, displayName: string) {
+  const base = checkServer(server);
+  const r = await fetch(base + '/api/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, displayName, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  });
+  if (!r.ok) throw new Error(await errorText(r));
+  const body = await r.json();
+  session = { server: base, accessToken: body.accessToken, refreshToken: body.refreshToken };
+  await saveSession(session);
+}
+
+export async function forgot(server: string, email: string) {
+  const r = await fetch(checkServer(server) + '/api/auth/forgot', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }),
+  });
+  if (!r.ok) throw new Error(await errorText(r));
+}
+
 export async function signOut() {
   if (session) {
+    // Stop this device receiving the account's notifications.
+    const address = await savedToken();
+    if (address) await send('/notifications/targets/remove', 'POST', JSON.stringify({ kind: 'EXPO', address })).catch(() => {});
+    await keepToken(null);
     await fetch(session.server + '/api/auth/logout', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: session.refreshToken }),
     }).catch(() => {});

@@ -144,6 +144,16 @@
 | F138 | Template reporting and removal | Partly checked | yes | yes | no | hidden after three reports; no moderator screen |
 | F139 | Templates in data export | Coded | yes | yes | no |  |
 | F140 | Move refuses overlaps and recorded blocks | Overlap checked | yes | yes | no |  |
+| F141 | Mobile registration and password reset request | API shapes checked | yes | yes | yes | app never run on a device |
+| F142 | Mobile schedule by day | Bundles | yes | yes | yes | move in 15 minute steps |
+| F143 | Mobile daily log | API shapes checked | yes | yes | yes |  |
+| F144 | Mobile study, work, business, learning and wellness records | Bundles | yes | yes | yes | one generic screen; dates typed |
+| F145 | Mobile money entries | API shapes checked | yes | yes | yes | no targets or charts |
+| F146 | Mobile coach with read aloud | Bundles | yes | yes | yes | sharing choices set on web |
+| F147 | Mobile family events | Bundles | yes | yes | yes |  |
+| F148 | Mobile reviews | API shapes checked | yes | yes | yes | day, week, month |
+| F149 | Mobile settings and password change | Bundles | yes | yes | yes |  |
+| F150 | Mobile push registration and store build profiles | Coded | yes | yes | yes | needs Expo project id, store accounts and a device |
 
 ## Still to do
 **Testing and hardening (batch 11):** automated tests, authorization tests, security review, using every screen, Docker images, PowerShell scripts, a device run of the mobile app.

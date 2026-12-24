@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+import { change, signOut } from '../api';
+import { Form } from '../form';
+import { keepToken, pushToken, savedToken } from '../push';
+import { Button, Card, Line, Screen, useData } from '../ui';
+
+export default function Settings() {
+  const me = useData<any>('/auth/me');
+  const notify = useData<any>('/notifications');
+  const [message, setMessage] = useState('');
+  const [device, setDevice] = useState<string | null>(null);
+  useEffect(() => { savedToken().then(setDevice); }, []);
+  const run = async (work: () => Promise<unknown>, done: string) => {
+    setMessage('');
+    try { await work(); setMessage(done); await notify.reload(); } catch (e) { setMessage((e as Error).message); }
+  };
+  const togglePush = () => run(async () => {
+    if (device) {
+      await change('/notifications/targets/remove', 'POST', { kind: 'EXPO', address: device });
+      await keepToken(null);
+      setDevice(null);
+    } else {
+      const address = await pushToken();
+      await change('/notifications/targets', 'POST', { kind: 'EXPO', address });
+      await keepToken(address);
+      setDevice(address);
+    }
+  }, device ? 'Push turned off.' : 'Push turned on.');
+  return (
+    <Screen title="Settings" note={me.note}>
+      {!!message && <Line muted>{message}</Line>}
+      {me.data && <Form key={me.data.email} submit="Save" initial={me.data} fields={[
+        { name: 'displayName', label: 'Name', kind: 'text', required: true }, { name: 'timezone', label: 'Time zone', kind: 'text', required: true },
+        { name: 'currency', label: 'Currency (three letters)', kind: 'text' }]}
+        onSubmit={(v) => run(() => change('/auth/me', 'PUT', v), 'Saved.')} />}
+      {notify.data && <Card>
+        <Line>Reminders</Line>
+        <Button label={notify.data.emailReminders ? 'Turn email reminders off' : 'Turn email reminders on'} quiet
+          onPress={() => run(() => change('/notifications', 'PUT', { emailReminders: !notify.data.emailReminders }), 'Saved.')} />
+        <Button label={device ? 'Turn push off on this device' : 'Turn push on for this device'} quiet onPress={togglePush} />
+      </Card>}
+      <Line muted>Change password</Line>
+      <Form submit="Change password" fields={[
+        { name: 'current', label: 'Current password', kind: 'secret', required: true },
+        { name: 'next', label: 'New password (10 characters or more)', kind: 'secret', required: true }]}
+        onSubmit={(v) => run(() => change('/auth/password', 'POST', v), 'Password changed. Other sessions are signed out.')} />
+      <Button label="Sign out" quiet onPress={signOut} />
+    </Screen>
+  );
+}
