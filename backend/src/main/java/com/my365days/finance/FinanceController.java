@@ -18,7 +18,7 @@ public class FinanceController {
 
     public record Entry(@NotNull LocalDate day, @NotBlank @Size(max = 80) String stream, @NotNull Type type,
                         @NotNull @DecimalMin("0") @Digits(integer = 12, fraction = 2) BigDecimal amount,
-                        @Size(max = 500) String note) {}
+                        @Size(max = 500) String note, UUID goalId) {}
     public record Target(@NotBlank @Size(max = 80) String stream, @NotNull @DecimalMin("0") BigDecimal annualAmount,
                          @NotNull @Size(min = 12, max = 12) List<@NotNull @DecimalMin("0") @DecimalMax("1") BigDecimal> shares) {}
 
@@ -40,9 +40,10 @@ public class FinanceController {
 
     @PostMapping("/entries")
     public Map<String, Object> add(@Valid @RequestBody Entry e) {
+        if (e.goalId() != null) db.one("select 1 from goal where id = ? and workspace_id = ?", e.goalId(), current.workspace());
         UUID id = UUID.randomUUID();
-        db.update("insert into financial_entry(id, workspace_id, day, stream, type, amount, note) values (?,?,?,?,?,?,?)",
-                id, current.workspace(), e.day(), e.stream().trim(), e.type(), e.amount(), e.note());
+        db.update("insert into financial_entry(id, workspace_id, day, stream, type, amount, note, goal_id) values (?,?,?,?,?,?,?,?)",
+                id, current.workspace(), e.day(), e.stream().trim(), e.type(), e.amount(), e.note(), e.goalId());
         return Map.of("id", id);
     }
 

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import TaskMore from './TaskMore';
 import { Dictate } from '../voice';
 import { api } from '../api';
 import { Err, formData, iso, Page, State, useGet, useSave } from '../ui';
@@ -9,6 +11,7 @@ export default function Tasks() {
   const update = useSave((t: any) => api(`/tasks/${t.id}`, 'PUT', t));
   const remove = useSave((id: string) => api(`/tasks/${id}`, 'DELETE'));
   const today = iso(new Date());
+  const [more, setMore] = useState<string>();
   return (
     <Page title="Tasks">
       <form className="panel grid" onSubmit={(e) => { const form = e.currentTarget; add.mutate(formData(e), { onSuccess: () => form.reset() }); }}>
@@ -38,7 +41,9 @@ export default function Tasks() {
                 const who = prompt(`Who will do "${t.title}"?`)?.trim().slice(0, 80);
                 if (who) update.mutate({ ...t, status: 'DELEGATED', delegatedTo: who });
               }}>Delegate</button>}
+            <button className="link" aria-expanded={more === t.id} onClick={() => setMore(more === t.id ? undefined : t.id)}>More</button>
             <button className="link danger" onClick={() => remove.mutate(t.id)}>Delete</button>
+            {more === t.id && <TaskMore task={t} tasks={q.data!} />}
           </li>
         ))}
       </ul>

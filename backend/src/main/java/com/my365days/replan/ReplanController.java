@@ -20,6 +20,8 @@ public class ReplanController {
     public record Request(@NotNull LocalDate day, @Min(0) @Max(1439) int startMin, @Min(1) @Max(1440) int endMin,
                           @NotBlank @Size(max = 200) String title) {}
 
+    public record Choice(Set<UUID> leaveOut) {}
+
     private static final TypeReference<LinkedHashMap<String, List<Block>>> STATE = new TypeReference<>() {};
 
     private final Db db;
@@ -65,7 +67,8 @@ public class ReplanController {
 
     @PostMapping("/{id}/approve")
     @Transactional
-    public void approve(@PathVariable UUID id) {
+    public void approve(@PathVariable UUID id, @RequestBody(required = false) Choice choice) {
+        if (choice != null && choice.leaveOut() != null && !choice.leaveOut().isEmpty()) leaveOut(id, choice.leaveOut());
         swap(id, "PROPOSED", "APPLIED", "before_state", "after_state");
     }
 
@@ -78,6 +81,16 @@ public class ReplanController {
     @PostMapping("/{id}/reject")
     public void reject(@PathVariable UUID id) {
         db.require(db.update("update plan_change set status = 'REJECTED' where id = ? and workspace_id = ? and status = 'PROPOSED'", id, current.workspace()));
+    }
+
+    /** Newly planned blocks the user does not want become free time before the proposal is applied. */
+    private void leaveOut(UUID id, Set<UUID> unwanted) {
+        UUID ws = current.workspace();
+        var row = db.one("select after_state::text as s from plan_change where id = ? and workspace_id = ? and status = 'PROPOSED' for update", id, ws);
+        var state = read((String) row.get("s"));
+        state.replaceAll((day, list) -> list.stream().map(b -> unwanted.contains(b.id()) && "PLANNER".equals(b.source())
+                ? new Block(b.id(), b.startMin(), b.endMin(), "Buffer", "Free time", null, null, null, false, "PLANNER", null) : b).toList());
+        db.update("update plan_change set after_state = ?::jsonb where id = ?", write(state), id);
     }
 
     private void swap(UUID id, String fromStatus, String toStatus, String expected, String replacement) {

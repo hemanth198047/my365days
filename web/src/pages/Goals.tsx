@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { api } from '../api';
 import GoalTracking from './GoalTracking';
 import Starters from './Starters';
+import GoalPlan from './GoalPlan';
+import GoalGraph from './GoalGraph';
 import { Err, Field, formData, nice, Page, State, useGet, useSave } from '../ui';
 
 const LEVELS = ['LIFETIME', 'YEARS_25', 'YEARS_10', 'YEARS_5', 'YEARS_3', 'YEAR', 'HALF_YEAR', 'QUARTER', 'MONTH', 'WEEK'];
@@ -39,6 +41,7 @@ export default function Goals() {
   const q = useGet<any[]>('/goals');
   const [edit, setEdit] = useState<any | null>(null);
   const [open, setOpen] = useState<string>();
+  const [graph, setGraph] = useState(false);
   const save = useSave(async (g: any) => {
     await api(g.id ? `/goals/${g.id}` : '/goals', g.id ? 'PUT' : 'POST', g);
     setEdit(null);
@@ -64,7 +67,7 @@ export default function Goals() {
             </div>
             <progress max={100} value={g.progress} aria-label={`${g.title} progress`} />
             <div className="muted">{g.progress}%{g.taskCount > 0 && ` · ${g.taskDone} of ${g.taskCount} tasks done`}{g.successCriteria && ` · Success: ${g.successCriteria}`}</div>
-            {open === g.id && <><GoalTracking goalId={g.id} /><Extras goal={g} goals={goals} /></>}
+            {open === g.id && <><GoalTracking goalId={g.id} /><GoalPlan goal={g} /><Extras goal={g} goals={goals} /></>}
             {tree(g.id)}
           </li>
         ))}
@@ -73,7 +76,7 @@ export default function Goals() {
   };
 
   return (
-    <Page title="Goals" actions={<button className="primary" onClick={() => setEdit({ level: 'YEAR' })}>New goal</button>}>
+    <Page title="Goals" actions={<><button aria-pressed={graph} onClick={() => setGraph(!graph)}>{graph ? 'List' : 'Graph'}</button><button className="primary" onClick={() => setEdit({ level: 'YEAR' })}>New goal</button></>}>
       {edit && (
         <form key={edit.id ?? edit.parentId ?? 'new'} className="panel grid" onSubmit={(e) => {
           const f = formData(e);
@@ -100,7 +103,7 @@ export default function Goals() {
       )}
       <Starters />
       <State q={q} empty="No goals yet. Start with one goal for the year." />
-      {tree(null)}
+      {graph ? <GoalGraph goals={goals} /> : tree(null)}
     </Page>
   );
 }

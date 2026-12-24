@@ -1,6 +1,7 @@
 package com.my365days.planner;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -31,7 +32,12 @@ public final class ScheduleBuilder {
     public record Day(LocalDate date, List<Block> blocks, List<int[]> busy) {}
 
     /** minutes is what still needs a place. waitingOn names an unfinished goal this task depends on, or is null. */
-    public record Task(UUID id, String title, String category, int priority, LocalDate start, LocalDate due, int minutes, String waitingOn) {}
+    public record Task(UUID id, String title, String category, int priority, LocalDate start, LocalDate due, int minutes, String waitingOn,
+                       String preferred, List<UUID> after) {
+        public Task(UUID id, String title, String category, int priority, LocalDate start, LocalDate due, int minutes, String waitingOn) {
+            this(id, title, category, priority, start, due, minutes, waitingOn, null, List.of());
+        }
+    }
 
     public record Result(Map<LocalDate, List<Block>> changed, List<String> explanation, int placedMinutes, int unplacedMinutes) {}
 
@@ -59,6 +65,11 @@ public final class ScheduleBuilder {
 
         List<Task> ordered = new ArrayList<>(tasks);
         ordered.sort(Comparator.comparingInt(Task::priority).thenComparing(Task::due, Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(Task::title));
+        ordered = prerequisitesFirst(ordered);
+        // Where each placed task ends, and which could not be finished, for the tasks that wait on them.
+        Map<UUID, LocalDateTime> finished = new HashMap<>();
+        Set<UUID> pending = new HashSet<>();
+        ordered.forEach(t -> pending.add(t.id()));
         List<String> why = new ArrayList<>(), problems = new ArrayList<>();
         Set<LocalDate> touched = new LinkedHashSet<>();
         LocalDate first = days.isEmpty() ? null : days.get(0).date(), last = days.isEmpty() ? null : days.get(days.size() - 1).date();
@@ -69,6 +80,17 @@ public final class ScheduleBuilder {
                 problems.add("'%s' waits until the goal '%s' is achieved.".formatted(t.title(), t.waitingOn()));
                 continue;
             }
+            LocalDateTime ready = null;
+            boolean blocked = false;
+            for (UUID before : t.after()) {
+                if (finished.containsKey(before)) {
+                    if (ready == null || finished.get(before).isAfter(ready)) ready = finished.get(before);
+                } else if (pending.contains(before)) blocked = true;
+            }
+            if (blocked) {
+                problems.add("'%s' waits for an earlier task that does not fit yet.".formatted(t.title()));
+                continue;
+            }
             if (t.start() != null && last != null && t.start().isAfter(last)) continue;
             boolean overdue = t.due() != null && first != null && t.due().isBefore(first);
             int left = Math.max(t.minutes(), SMALLEST), got = 0;
@@ -77,6 +99,7 @@ public final class ScheduleBuilder {
                 LocalDate day = entry.getKey();
                 if (left < SMALLEST) break;
                 if (t.start() != null && day.isBefore(t.start())) continue;
+                if (ready != null && day.isBefore(ready.toLocalDate())) continue;
                 if (!overdue && t.due() != null && day.isAfter(t.due())) break;
                 for (int session = 0; session < SESSIONS_PER_DAY && left >= SMALLEST; session++) {
                     // Split evenly rather than leave a few minutes over for a sliver of a session.
@@ -85,7 +108,12 @@ public final class ScheduleBuilder {
                     int least = Math.max(SMALLEST, Math.min(SHORTEST_SESSION, length));
                     if (want < least) break;
                     List<Block> blocks = entry.getValue();
-                    int[] slot = find(blocks, taken.get(day), p, t, want, least);
+                    boolean[] free = taken.get(day);
+                    if (ready != null && day.equals(ready.toLocalDate())) {
+                        free = free.clone();
+                        mark(free, 0, ready.getHour() == 0 && ready.getMinute() == 0 ? 1440 : ready.getHour() * 60 + ready.getMinute());
+                    }
+                    int[] slot = find(blocks, free, p, t, want, least);
                     if (slot == null) break;
                     int start = slot[0], end = slot[1];
                     place(blocks, start, end, t);
@@ -98,6 +126,15 @@ public final class ScheduleBuilder {
                 }
             }
             placed += got;
+            if (left < SMALLEST && !slots.isEmpty()) {
+                pending.remove(t.id());
+                for (var entry : after.entrySet())
+                    for (Block b : entry.getValue())
+                        if (t.id().equals(b.taskId())) {
+                            LocalDateTime end = entry.getKey().atStartOfDay().plusMinutes(b.endMin() + p.breakMinutes());
+                            if (!finished.containsKey(t.id()) || end.isAfter(finished.get(t.id()))) finished.put(t.id(), end);
+                        }
+            }
             if (got > 0) why.add("%s'%s': %d minutes (%s).".formatted(overdue ? "Overdue: " : "", t.title(), got, String.join(", ", slots)));
             if (left >= SMALLEST) {
                 unplaced += left;
@@ -116,6 +153,22 @@ public final class ScheduleBuilder {
         }
         problems.addAll(why);
         return new Result(changed, problems, placed, unplaced);
+    }
+
+    /** Keeps the given order except that a task never comes before one it waits for. */
+    private static List<Task> prerequisitesFirst(List<Task> tasks) {
+        Map<UUID, Task> byId = new HashMap<>();
+        tasks.forEach(t -> byId.put(t.id(), t));
+        LinkedHashMap<UUID, Task> out = new LinkedHashMap<>();
+        Set<UUID> seen = new HashSet<>();
+        tasks.forEach(t -> visit(t, byId, seen, out));
+        return new ArrayList<>(out.values());
+    }
+
+    private static void visit(Task t, Map<UUID, Task> byId, Set<UUID> seen, Map<UUID, Task> out) {
+        if (!seen.add(t.id())) return;
+        for (UUID before : t.after()) if (byId.containsKey(before)) visit(byId.get(before), byId, seen, out);
+        out.put(t.id(), t);
     }
 
     /** Minutes that could take tasks on these days, within the daily limit. */
@@ -140,9 +193,10 @@ public final class ScheduleBuilder {
                     && blocks.stream().noneMatch(b -> covers(b, m) && b.fixed()));
             if (own != null) return own;
         }
-        if (t.priority() <= 2) {
-            int peakFrom = switch (p.peak()) { case "AFTERNOON" -> 720; case "EVENING" -> 1020; default -> 0; };
-            int peakTo = switch (p.peak()) { case "AFTERNOON" -> 1020; case "EVENING" -> 1440; default -> 720; };
+        String when = t.preferred() != null ? t.preferred() : t.priority() <= 2 ? p.peak() : null;
+        if (when != null) {
+            int peakFrom = switch (when) { case "AFTERNOON" -> 720; case "EVENING" -> 1020; default -> 0; };
+            int peakTo = switch (when) { case "AFTERNOON" -> 1020; case "EVENING" -> 1440; default -> 720; };
             int[] best = run(used, Math.max(p.dayStart(), peakFrom), Math.min(p.dayEnd(), peakTo), want, least, m -> open(blocks, m));
             if (best != null) return best;
         }

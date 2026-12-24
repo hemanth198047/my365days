@@ -36,9 +36,10 @@ function Preferences() {
 export function ScheduleBuilder({ goalId }: { goalId?: string }) {
   const [plan, setPlan] = useState<any>(null);
   const [done, setDone] = useState('');
-  const build = useSave(async (v: any) => { setDone(''); setPlan(await api('/planner/build', 'POST', v)); });
+  const [skip, setSkip] = useState<string[]>([]);
+  const build = useSave(async (v: any) => { setDone(''); setSkip([]); setPlan(await api('/planner/build', 'POST', v)); });
   const decide = useSave(async (action: string) => {
-    await api(`/replan/${plan.id}/${action}`, 'POST');
+    await api(`/replan/${plan.id}/${action}`, 'POST', action === 'approve' && skip.length ? { leaveOut: skip } : undefined);
     setDone(action === 'approve' ? 'Added to your schedule. You can undo this under Replan.' : 'Discarded. Nothing changed.');
     setPlan(null);
   });
@@ -59,7 +60,8 @@ export function ScheduleBuilder({ goalId }: { goalId?: string }) {
         {Object.entries<any[]>(plan.after).map(([day, blocks]) => <details key={day} open>
           <summary>{new Date(day + 'T12:00:00').toDateString()}</summary>
           <ul className="list">{blocks.filter((b) => b.source === 'PLANNER' && !plan.before[day].some((o: any) => o.id === b.id)).map((b) =>
-            <li key={b.id}><span className="time">{hm(b.startMin)}–{hm(b.endMin)}</span> {b.activity} <span className="muted">{b.category}</span></li>)}</ul>
+            <li key={b.id}><label className="row"><input type="checkbox" checked={!skip.includes(b.id)} onChange={(e) => setSkip(e.target.checked ? skip.filter((x) => x !== b.id) : [...skip, b.id])} />
+              <span className="time">{hm(b.startMin)}–{hm(b.endMin)}</span> {b.activity} <span className="muted">{b.category}</span></label></li>)}</ul>
         </details>)}
         {plan.id && <div className="row"><button className="primary" disabled={decide.isPending} onClick={() => decide.mutate('approve')}>Approve</button>
           <button onClick={() => decide.mutate('reject')}>Discard</button></div>}

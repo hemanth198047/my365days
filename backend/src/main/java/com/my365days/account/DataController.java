@@ -50,10 +50,11 @@ public class DataController {
         // Table names are the constants above. to_jsonb keeps jsonb columns readable.
         for (String t : TABLES) out.put(t, json("select to_jsonb(x)::text as j from " + t + " x where workspace_id = ?", ws));
         out.put("routine_block", json("select to_jsonb(x)::text as j from routine_block x join routine r on r.id = x.routine_id where r.workspace_id = ?", ws));
-        for (String t : List.of("milestone", "goal_dependency", "key_result", "goal_risk", "goal_evidence", "goal_history"))
+        for (String t : List.of("milestone", "goal_dependency", "key_result", "goal_risk", "goal_evidence", "goal_history", "goal_file"))
             out.put(t, json("select to_jsonb(x)::text as j from " + t + " x join goal g on g.id = x.goal_id where g.workspace_id = ?", ws));
         out.put("family_item", json("select to_jsonb(x)::text as j from family_item x join family_member m on m.id = x.created_by where m.workspace_id = ?", ws));
         out.put("routine_template", json("select to_jsonb(x)::text as j from routine_template x join workspace w on w.owner_id = x.owner_id where w.id = ?", ws));
+        out.put("task_dependency", json("select to_jsonb(x)::text as j from task_dependency x join task t on t.id = x.task_id where t.workspace_id = ?", ws));
         out.put("audit_event", json("select to_jsonb(x)::text as j from audit_event x join workspace w on w.owner_id = x.user_id where w.id = ?", ws));
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"my365days-data.json\"").body(out);
     }

@@ -131,7 +131,12 @@ public class PlannerController {
      */
     private List<ScheduleBuilder.Task> tasks(UUID ws, LocalDate today, UUID goalId) {
         return db.rows("""
-                select t.id, t.title, coalesce(t.category, g.category) as category, t.priority, t.start_date, t.due_date,
+                select t.id, t.title, coalesce(t.category, g.category) as category, t.priority, t.due_date, t.preferred_time,
+                  -- A task also cannot start before the day after its prerequisites are scheduled to end.
+                  greatest(t.start_date, (select max(b.day) + 1 from task_dependency x join task p on p.id = x.depends_on_id
+                      join time_block b on b.task_id = p.id where x.task_id = t.id and p.status in ('TODO','IN_PROGRESS') and b.day >= ?)) as start_date,
+                  (select string_agg(x.depends_on_id::text, ',') from task_dependency x join task p on p.id = x.depends_on_id
+                    where x.task_id = t.id and p.status in ('TODO','IN_PROGRESS','DELEGATED')) as after,
                   coalesce(t.estimate_min, 30) - coalesce((select sum(case
                       when b.status in ('COMPLETE','PARTIAL') then coalesce(b.actual_min, b.end_min - b.start_min)
                       when b.status is null and b.day >= ? then b.end_min - b.start_min else 0 end)
@@ -141,11 +146,12 @@ public class PlannerController {
                 from task t left join goal g on g.id = t.goal_id
                 where t.workspace_id = ? and t.status in ('TODO','IN_PROGRESS') and coalesce(t.delegated_to, '') = ''
                   and (?::uuid is null or t.goal_id = ?::uuid)
-                order by t.priority, t.due_date nulls last limit 200""", today, ws, goalId, goalId).stream()
+                order by t.priority, t.due_date nulls last limit 200""", today, today, ws, goalId, goalId).stream()
                 .filter(r -> ((Number) r.get("minutes")).intValue() > 0)
                 .map(r -> new ScheduleBuilder.Task((UUID) r.get("id"), (String) r.get("title"), (String) r.get("category"),
                         (Integer) r.get("priority"), (LocalDate) r.get("startDate"), (LocalDate) r.get("dueDate"),
-                        ((Number) r.get("minutes")).intValue(), (String) r.get("waitingOn"))).toList();
+                        ((Number) r.get("minutes")).intValue(), (String) r.get("waitingOn"), (String) r.get("preferredTime"),
+                        r.get("after") == null ? List.of() : Arrays.stream(((String) r.get("after")).split(",")).map(UUID::fromString).toList())).toList();
     }
 
     private String write(Object o) {
