@@ -53,7 +53,37 @@
 | F48 | Shared budget and expenses | Checked | yes | yes | no | expense rows are the member's own entries |
 | F49 | Child and teen limits | Child checked | yes | yes | no | no parental view into private planners, by design |
 | F50 | Leave, remove, admin handover; export and deletion | Sole-admin deletion checked | yes | yes | no | handover to another adult not checked |
+| F51 | Study: Subjects | Create checked through API; screen not opened | yes | yes | no |  |
+| F52 | Study: Chapters | Create checked through API; screen not opened | yes | yes | no |  |
+| F53 | Study: Timetable | Create checked through API; screen not opened | yes | yes | no |  |
+| F54 | Study: Homework | Create checked through API; screen not opened | yes | yes | no |  |
+| F55 | Study: Exams | Create checked through API; screen not opened | yes | yes | no |  |
+| F56 | Study: Spaced revision | Create checked through API; screen not opened | yes | yes | no |  |
+| F57 | Study: Marks and mock tests | Create checked through API; screen not opened | yes | yes | no |  |
+| F58 | Work: Work items | Create checked through API; screen not opened | yes | yes | no |  |
+| F59 | Work: Meetings and follow-ups | Create checked through API; screen not opened | yes | yes | no |  |
+| F60 | Work: Achievements | Create checked through API; screen not opened | yes | yes | no |  |
+| F61 | Business: Ideas | Create checked through API; screen not opened | yes | yes | no |  |
+| F62 | Business: Validation experiments | Create checked through API; screen not opened | yes | yes | no |  |
+| F63 | Business: Products | Create checked through API; screen not opened | yes | yes | no |  |
+| F64 | Business: Recurring customers | Create checked through API; screen not opened | yes | yes | no |  |
+| F65 | Business: Leads | Create checked through API; screen not opened | yes | yes | no |  |
+| F66 | Business: Businesses | Create checked through API; screen not opened | yes | yes | no |  |
+| F67 | Business: Operations checklist | Create checked through API; screen not opened | yes | yes | no |  |
+| F68 | Business: Suppliers | Create checked through API; screen not opened | yes | yes | no |  |
+| F69 | Learning: Courses and certifications | Create checked through API; screen not opened | yes | yes | no |  |
+| F70 | Learning: Books | Create checked through API; screen not opened | yes | yes | no |  |
+| F71 | Learning: Skills | Create checked through API; screen not opened | yes | yes | no |  |
+| F72 | Learning: Learning log | Create checked through API; screen not opened | yes | yes | no |  |
+| F73 | Wellness: Habits | Create checked through API; screen not opened | yes | yes | no |  |
+| F74 | Wellness: Health log | Create checked through API; screen not opened | yes | yes | no |  |
+| F75 | Wellness: Private journal | Create checked through API; screen not opened | yes | yes | no |  |
+| F76 | Spaced revision scheduling | Interval doubling checked | yes | yes | no | fixed doubling rule |
+| F77 | Daily ticks and streaks | First tick checked | yes | yes | no | today only; no back-filling |
+| F78 | Exam countdown and weak subjects | Checked | yes | yes | no | averages, no trend |
+| F79 | Recurring revenue, conversion, idea score | Checked | yes | yes | no | run rate from customer records, separate from recorded income |
+| F80 | Work, learning and wellness summaries | Checked | yes | yes | no | counts and 7-day averages |
 
 ## Not started
-Batches 6 to 11 in `IMPLEMENTATION_PLAN.md`: student, work and business, learning and wellness, offline and mobile,
+Batches 9 to 11 in `IMPLEMENTATION_PLAN.md`: offline and mobile,
 commercial features, hardening and testing.

@@ -8,3 +8,4 @@
 7. **AI is optional and advisory**: configured only by server environment. Data is shared per category, none by default. Model output is validated and becomes a proposal; it never writes to the planner on its own.
 8. **Plain HTTP client for providers**: one small class instead of four SDKs.
 9. **Family data is separate**: family tables are reached through the caller's membership (itself found by `Current.workspace()`). Private planner data stays in personal workspaces; only busy times and expenses a member chooses to share cross over.
+10. **One validated record store for student, work, business, learning and wellness**: field definitions live in `ModuleTypes`, values in `module_record`. Quicker to build and extend than 25 tables, at the cost of weaker database constraints. Move a type to its own table if it needs heavier queries. These records are not part of the AI context.

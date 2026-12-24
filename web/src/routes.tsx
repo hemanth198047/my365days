@@ -11,6 +11,7 @@ import Replan from './pages/Replan';
 import Reviews from './pages/Reviews';
 import Coach from './pages/Coach';
 import Family from './pages/Family';
+import Area from './pages/Area';
 import Day from './pages/Day';
 import Goals from './pages/Goals';
 import Tasks from './pages/Tasks';
@@ -32,6 +33,11 @@ export const routes: { path: string; label: string; element: ReactElement }[] = 
   { path: '/dashboard', label: 'Dashboard', element: <Dashboard /> },
   { path: '/weekly', label: 'Weekly', element: <Weekly /> },
   { path: '/reviews', label: 'Reviews', element: <Reviews /> },
+  { path: '/student', label: 'Study', element: <Area key="student" area="student" title="Study" /> },
+  { path: '/work', label: 'Work', element: <Area key="work" area="work" title="Work" /> },
+  { path: '/business', label: 'Business', element: <Area key="business" area="business" title="Business" /> },
+  { path: '/learning', label: 'Learning', element: <Area key="learning" area="learning" title="Learning" /> },
+  { path: '/wellness', label: 'Wellness', element: <Area key="wellness" area="wellness" title="Wellness" /> },
   { path: '/money', label: 'Money', element: <Money /> },
   { path: '/import', label: 'Import', element: <Import /> },
   { path: '/settings', label: 'Settings', element: <Settings /> },
