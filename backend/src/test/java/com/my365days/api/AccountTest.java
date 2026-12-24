@@ -48,7 +48,8 @@ class AccountTest extends ApiTest {
     void repeatedSignInAttemptsFromOneAddressAreSlowedDown() {
         var from = Map.of("X-Forwarded-For", "198.51.100.7");
         int last = 0;
-        for (int i = 0; i < 25; i++)
+        // The count restarts each minute, so allow for one restart part way through.
+        for (int i = 0; i < 45 && last != 429; i++)
             last = raw("POST", "/api/auth/login", "{\"email\":\"a@example.test\",\"password\":\"x\"}", null, from).status();
         assertEquals(429, last);
     }

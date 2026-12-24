@@ -18,7 +18,7 @@ public class RateLimit extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest req) {
-        return !req.getRequestURI().startsWith("/api/auth/");
+        return !Paths.of(req).startsWith("/api/auth/");
     }
 
     @Override

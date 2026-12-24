@@ -1,5 +1,6 @@
 package com.my365days.family;
 
+import com.my365days.core.Paths;
 import com.my365days.core.Db;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -27,9 +28,9 @@ public class ParentalFilter extends OncePerRequestFilter {
     }
 
     private static String column(HttpServletRequest req) {
-        String path = req.getRequestURI();
+        String path = Paths.of(req);
         if (path.startsWith("/api/ai/") && !req.getMethod().equals("GET") || path.equals("/api/onboarding/chat")) return "ai_allowed";
-        if (path.startsWith("/api/finance") || path.startsWith("/api/money") || path.equals("/api/imports/sales")) return "money_allowed";
+        if (path.startsWith("/api/finance") || path.startsWith("/api/money") || path.equals("/api/imports/sales") || path.equals("/api/import/commit")) return "money_allowed";
         return null;
     }
 
