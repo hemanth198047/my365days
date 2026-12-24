@@ -40,4 +40,23 @@ public class AnalyticsController {
                                coalesce(sum(amount) filter (where type='TAX'),0) as tax from financial_entry
                         where workspace_id = ? and day between ? and ? group by 1, 2 order by 1, 2""", ws, from, to));
     }
+
+    /** One level per recorded day for the year calendar: 0 nothing done, 3 complete. Rest days are reported apart. */
+    @GetMapping("/heatmap/{year}")
+    public List<Map<String, Object>> heatmap(@PathVariable int year) {
+        if (year < 1900 || year > 2200) throw ApiException.bad("Year is out of range");
+        UUID ws = current.workspace();
+        LocalDate from = LocalDate.of(year, 1, 1), to = LocalDate.of(year, 12, 31);
+        return db.rows("""
+                with blocks as (
+                  select day, count(*) filter (where status = 'COMPLETE') + 0.5 * count(*) filter (where status = 'PARTIAL') as done,
+                         count(*) filter (where status is not null) as recorded
+                  from time_block where workspace_id = ? and day between ? and ? group by day),
+                plans as (select day, status from daily_plan where workspace_id = ? and day between ? and ? and status is not null)
+                select coalesce(p.day, b.day) as day, coalesce(p.status, '') as status,
+                       case p.status when 'COMPLETE' then 3 when 'PARTIAL' then 2 when 'SKIPPED' then 0
+                         else case when coalesce(b.recorded,0) = 0 then 0 else ceil(3.0 * b.done / b.recorded)::int end end as level
+                from plans p full join (select * from blocks where recorded > 0) b on b.day = p.day order by 1""",
+                ws, from, to, ws, from, to);
+    }
 }

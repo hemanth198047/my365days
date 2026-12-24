@@ -6,6 +6,9 @@ import Dashboard from './pages/Dashboard';
 import Weekly from './pages/Weekly';
 import Money from './pages/Money';
 import Focus from './pages/Focus';
+import Calendar from './pages/Calendar';
+import Replan from './pages/Replan';
+import Reviews from './pages/Reviews';
 import Day from './pages/Day';
 import Goals from './pages/Goals';
 import Tasks from './pages/Tasks';
@@ -16,12 +19,15 @@ export const routes: { path: string; label: string; element: ReactElement }[] = 
   { path: '/today', label: 'Today', element: <Today /> },
   { path: '/daily', label: 'Daily log', element: <Daily /> },
   { path: '/plan', label: 'Plan', element: <Day /> },
+  { path: '/calendar', label: 'Calendar', element: <Calendar /> },
+  { path: '/replan', label: 'Replan', element: <Replan /> },
   { path: '/goals', label: 'Goals', element: <Goals /> },
   { path: '/tasks', label: 'Tasks', element: <Tasks /> },
   { path: '/routines', label: 'Routines', element: <Routines /> },
   { path: '/focus', label: 'Focus', element: <Focus /> },
   { path: '/dashboard', label: 'Dashboard', element: <Dashboard /> },
   { path: '/weekly', label: 'Weekly', element: <Weekly /> },
+  { path: '/reviews', label: 'Reviews', element: <Reviews /> },
   { path: '/money', label: 'Money', element: <Money /> },
   { path: '/import', label: 'Import', element: <Import /> },
   { path: '/settings', label: 'Settings', element: <Settings /> },

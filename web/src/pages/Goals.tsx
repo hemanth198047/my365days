@@ -5,9 +5,38 @@ import { Err, Field, formData, nice, Page, State, useGet, useSave } from '../ui'
 const LEVELS = ['LIFETIME', 'YEARS_25', 'YEARS_10', 'YEARS_5', 'YEARS_3', 'YEAR', 'HALF_YEAR', 'QUARTER', 'MONTH', 'WEEK'];
 const STATUSES = ['NOT_STARTED', 'IN_PROGRESS', 'ACHIEVED', 'POSTPONED', 'CANCELLED'];
 
+function Extras({ goal, goals }: { goal: any; goals: any[] }) {
+  const q = useGet(`/goals/${goal.id}/extras`);
+  const run = useSave(({ path, method, body }: { path: string; method: string; body?: unknown }) => api(`/goals/${goal.id}${path}`, method, body));
+  return (
+    <div className="panel">
+      <strong>Milestones</strong>
+      <ul className="list">{q.data?.milestones.map((m: any) => (
+        <li key={m.id} className="row">
+          <input type="checkbox" checked={m.done} aria-label={`Done: ${m.title}`} onChange={(e) => run.mutate({ path: `/milestones/${m.id}`, method: 'PUT', body: { ...m, done: e.target.checked } })} />
+          <span style={{ flex: 1 }}>{m.title}</span><span className="muted">{m.dueDate}</span>
+          <button className="link danger" onClick={() => run.mutate({ path: `/milestones/${m.id}`, method: 'DELETE' })}>Remove</button>
+        </li>
+      ))}</ul>
+      <form className="row" onSubmit={(e) => { const form = e.currentTarget; run.mutate({ path: '/milestones', method: 'POST', body: { ...formData(e), done: false } }, { onSuccess: () => form.reset() }); }}>
+        <input name="title" required placeholder="New milestone" aria-label="Milestone" /><input name="dueDate" type="date" aria-label="Milestone due" /><button>Add</button>
+      </form>
+      <p><strong>Depends on</strong> {q.data?.dependsOn.map((d: any) => (
+        <span key={d.id} className="tag">{d.title} <button className="link" aria-label={`Remove dependency ${d.title}`} onClick={() => run.mutate({ path: `/depends-on/${d.id}`, method: 'DELETE' })}>×</button></span>
+      ))}</p>
+      <select aria-label="Add dependency" value="" onChange={(e) => e.target.value && run.mutate({ path: `/depends-on/${e.target.value}`, method: 'POST' })}>
+        <option value="">Add a goal this depends on…</option>
+        {goals.filter((g) => g.id !== goal.id).map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
+      </select>
+      <Err e={run.error} />
+    </div>
+  );
+}
+
 export default function Goals() {
   const q = useGet<any[]>('/goals');
   const [edit, setEdit] = useState<any | null>(null);
+  const [open, setOpen] = useState<string>();
   const save = useSave(async (g: any) => {
     await api(g.id ? `/goals/${g.id}` : '/goals', g.id ? 'PUT' : 'POST', g);
     setEdit(null);
@@ -28,10 +57,12 @@ export default function Goals() {
               <span className="tag">{nice(g.status)}</span>
               {g.dueDate && <span className="muted">due {g.dueDate}</span>}
               <button className="link" onClick={() => setEdit(g)}>Edit</button>
+              <button className="link" aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? undefined : g.id)}>Milestones</button>
               <button className="link" onClick={() => setEdit({ parentId: g.id, level: LEVELS[Math.min(LEVELS.indexOf(g.level) + 1, 9)] })}>Add sub-goal</button>
             </div>
             <progress max={100} value={g.progress} aria-label={`${g.title} progress`} />
             <div className="muted">{g.progress}%{g.taskCount > 0 && ` · ${g.taskDone} of ${g.taskCount} tasks done`}{g.successCriteria && ` · Success: ${g.successCriteria}`}</div>
+            {open === g.id && <Extras goal={g} goals={goals} />}
             {tree(g.id)}
           </li>
         ))}

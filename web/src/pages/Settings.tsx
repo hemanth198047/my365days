@@ -1,9 +1,45 @@
 import { useState } from 'react';
-import { api, signOut } from '../api';
+import { api, download, setTokens, signOut } from '../api';
 import { Err, Field, formData, hm, nice, Page, State, toMin, useGet, useSave } from '../ui';
 
 const ROLES = ['WORKING_PROFESSIONAL', 'SENIOR_EXECUTIVE', 'SOFTWARE_ENGINEER', 'ENTREPRENEUR', 'RETAIL_OWNER', 'FREELANCER',
   'HOMEMAKER', 'SCHOOL_STUDENT', 'CLASS_6_STUDENT', 'CLASS_12_STUDENT', 'COLLEGE_STUDENT', 'EXAM_ASPIRANT', 'TEACHER', 'RETIRED', 'CUSTOM'];
+
+function DataAndReminders() {
+  const reminders = useGet('/reminders');
+  const save = useSave((v: any) => api('/reminders/settings', 'PUT', v));
+  const exportData = useSave(() => download('/account/export', 'my365days-data.json'));
+  const erase = useSave(async (password: string) => { await api('/account/delete', 'POST', { password }); setTokens(null); });
+  const s = reminders.data?.settings;
+  return (
+    <>
+      <h2>Reminders</h2>
+      {s && <form className="panel grid" onSubmit={(e) => {
+        const f = formData(e);
+        if ('Notification' in window && Notification.permission === 'default') void Notification.requestPermission();
+        save.mutate({ enabled: !!f.enabled, quietStartMin: toMin(f.quietStart), quietEndMin: toMin(f.quietEnd), maxPerDay: Number(f.maxPerDay) });
+      }}>
+        <label className="row"><input type="checkbox" name="enabled" defaultChecked={s.enabled} /> Reminders on</label>
+        <Field label="Quiet from"><input name="quietStart" type="time" required defaultValue={hm(s.quietStartMin)} /></Field>
+        <Field label="Quiet until"><input name="quietEnd" type="time" required defaultValue={hm(s.quietEndMin)} /></Field>
+        <Field label="Notifications a day, at most"><input name="maxPerDay" type="number" min={0} max={50} required defaultValue={s.maxPerDay} /></Field>
+        <button>Save reminders</button><Err e={save.error} />
+      </form>}
+      <h2>Your data</h2>
+      <div className="panel">
+        <button onClick={() => exportData.mutate()}>Download all my data</button>
+        <form className="row" style={{ marginTop: '1rem' }} onSubmit={(e) => {
+          const f = formData(e);
+          if (confirm('Permanently delete your account and all its data? This cannot be undone.')) erase.mutate(f.password);
+        }}>
+          <input name="password" type="password" required autoComplete="current-password" placeholder="Password" aria-label="Password to delete account" />
+          <button className="danger">Delete my account</button>
+        </form>
+        <Err e={erase.error || exportData.error} />
+      </div>
+    </>
+  );
+}
 
 export default function Settings() {
   const me = useGet('/auth/me');
@@ -50,6 +86,7 @@ export default function Settings() {
             {p.id && !p.isPrimary && <button type="button" className="link danger" onClick={() => remove.mutate(p.id)}>Delete</button>}</div>
         </form>
       ))}
+      <DataAndReminders />
     </Page>
   );
 }

@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { signedIn } from './api';
 import Auth from './pages/Auth';
 import { routes } from './routes';
+import Reminders from './Reminders';
 
 export default function App() {
   const [authed, setAuthed] = useState(signedIn());
@@ -22,6 +23,7 @@ export default function App() {
         {routes.map((r) => <NavLink key={r.path} to={r.path}>{r.label}</NavLink>)}
       </nav>
       <main>
+        <Reminders />
         <Routes>
           {routes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
           <Route path="*" element={<Navigate to={routes[0].path} replace />} />

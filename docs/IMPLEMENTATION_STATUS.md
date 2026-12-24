@@ -23,3 +23,17 @@
 | F18 | Income target | Checked import of target and shares | yes | yes | no | |
 | F19 | Focus timer | Builds | yes | yes | no | browser alert only while the page is open |
 | F20 | Excel export | Checked: export re-imports with the same counts | yes | yes | no | not opened in Excel; styling is basic |
+| F21 | Overlap and conflict warnings | Checked on imported plan | yes | yes | no | |
+| F22 | Workload, sleep and rest analysis | Checked on imported plan | yes | yes | no | heuristic by category name |
+| F23 | Replanning proposals | Checked propose/approve/undo | yes | yes | no | approve or reject whole proposal; rules only, no AI |
+| F24 | Change history and undo | Checked | yes | yes | no | covers replans, not manual edits |
+| F25 | Routine editor, copies, date overrides | Override checked; editor builds | yes | yes | no | one weekday and one weekend variant; no import from file except workbook |
+| F26 | Year heatmap | Builds | yes | yes | no | other views (month, week, kanban, roadmap) not built |
+| F27 | Milestones and dependencies | Cycle rejection checked | yes | yes | no | list, not a graph drawing |
+| F28 | Periodic reviews with evidence summary | Checked evidence | yes | yes | no | |
+| F29 | Reminders | Coded | yes | yes | no | only while the app is open; no push or email |
+| F30 | Data export and account deletion | Checked | yes | yes | no | |
+
+## Not started
+Batches 4 to 11 in `IMPLEMENTATION_PLAN.md`: AI, family, student, work and business, learning and wellness, offline and mobile,
+commercial features, hardening and testing.
