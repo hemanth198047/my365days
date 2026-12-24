@@ -1,6 +1,6 @@
 # Security
 
-**This is a description by the authors, not a review.** No independent review, penetration test or automated authorization test has been done. Do not treat the app as ready for strangers' data.
+**This is a description by the authors, not a review.** No independent review or penetration test has been done. Automated tests cover sign-in, access between accounts and families, and parental controls (see `TEST_REPORT.md`). Do not treat the app as ready for strangers' data.
 
 ## Controls in the code
 - Passwords hashed with BCrypt (cost 12). Access tokens signed (HS256), 30 minutes. Refresh tokens single-use and stored hashed.

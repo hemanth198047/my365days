@@ -1,5 +1,5 @@
 # Status
-2026-12-24: feature coding is complete to F251. The product has not been tested and is not production ready. Every web page was loaded once in headless Chromium at desktop and phone width with no script errors. Buttons and forms were not exercised.
+2026-12-24: feature coding is complete to F251. The product has not been tested and is not production ready. Every web page was loaded once in headless Chromium at desktop and phone width with no script errors. Testing has started since; see `TEST_REPORT.md`.
 "Coded" means it compiles/builds. Automated tests exist only for the schedule builder and routine generator; full testing is scheduled at the end.
 
 | ID | Feature | Status | Backend | Web | Mobile app | Known limits |
@@ -257,7 +257,7 @@
 | F251 | Mobile restore purchases | Coded | yes | yes | yes | never run |
 
 ## Still to do
-**Testing and hardening:** automated tests for almost everything (only a few unit tests exist), authorization tests, a security review, using every screen, PowerShell scripts, a device run of the mobile app.
+**Testing and hardening:** see the "Not checked" list in `TEST_REPORT.md`.
 
 **Needs your accounts, keys or devices:** an AI provider, mail service, Razorpay (with subscription plans), Google, Microsoft, Todoist and Notion apps, an Expo project, Apple and Google developer accounts with in-app products, real phones.
 
