@@ -12,3 +12,6 @@ dist/
 *.xls
 /data/
 /uploads/
+*.env
+.run/
+/backups/

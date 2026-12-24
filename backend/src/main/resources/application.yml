@@ -1,5 +1,7 @@
 server:
   port: ${PORT:8080}
+  # Take the client address from the reverse proxy, so rate limits apply per visitor.
+  forward-headers-strategy: native
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/my365days}

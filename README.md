@@ -5,13 +5,11 @@ A personal and family life planning and execution app: Spring Boot API, PostgreS
 **Status:** under construction, not tested. See `docs/IMPLEMENTATION_STATUS.md`.
 
 ## Run locally
-Needs Java 21, Maven, Node 22 and PostgreSQL 16.
-
 ```sh
-createdb my365days   # with a role my365days / my365days, or set DB_URL, DB_USER, DB_PASSWORD
-cd backend && JWT_SECRET=$(openssl rand -hex 32) mvn spring-boot:run
-cd web && npm install && npm run dev      # http://localhost:5173
+scripts/start.sh dev     # Windows: .\scripts\start.ps1 dev
+scripts/stop.sh dev
 ```
+Needs Java 21, Maven, Node 22 and Docker (or your own PostgreSQL with `SKIP_DB=1`). Test and production: `docs/DEPLOYMENT_GUIDE.md`.
 
 ## Personal data
 This repository is public. Never commit planner workbooks, exports, database dumps or real names.
