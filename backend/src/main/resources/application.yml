@@ -17,3 +17,9 @@ app:
   access-token-minutes: 30
   refresh-token-days: 30
   cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+ai:
+  # Off until provider and model are set (and a key, except for ollama).
+  provider: ${AI_PROVIDER:}
+  model: ${AI_MODEL:}
+  api-key: ${AI_API_KEY:}
+  base-url: ${AI_BASE_URL:}

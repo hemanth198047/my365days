@@ -33,7 +33,17 @@
 | F28 | Periodic reviews with evidence summary | Checked evidence | yes | yes | no | |
 | F29 | Reminders | Coded | yes | yes | no | only while the app is open; no push or email |
 | F30 | Data export and account deletion | Checked | yes | yes | no | |
+| F31 | AI provider layer (Anthropic, OpenAI, Gemini, Ollama) | Stub checked (Ollama shape only); no real provider tried | yes | yes | no | no streaming, one retry |
+| F32 | Data-sharing consent and context preview | Checked with stub | yes | yes | no | employer filter covers schedule blocks only, by category name |
+| F33 | AI usage limits and token tracking | Request limit checked | yes | yes | no | tokens only, no money cost |
+| F34 | Coach chat | Checked with stub | yes | yes | no | text only |
+| F35 | Coaching styles | Coded | yes | yes | no |  |
+| F36 | Goal breakdown (AI or template) | Checked with stub and template | yes | yes | no | monthly and weekly steps; no daily blocks yet |
+| F37 | Approve selected items | Checked | yes | yes | no | items cannot be edited before approval |
+| F38 | Memory: add, correct, disable, delete | Coded | yes | yes | no | entered by the user; the coach does not add memories |
+| F39 | Onboarding questions | Builds | yes | yes | no | seven fixed questions, not a generated conversation |
+| F40 | AI draft of review summary | Builds | yes | yes | no | draft is not saved until the user saves the review |
 
 ## Not started
-Batches 4 to 11 in `IMPLEMENTATION_PLAN.md`: AI, family, student, work and business, learning and wellness, offline and mobile,
+Batches 5 to 11 in `IMPLEMENTATION_PLAN.md`: family, student, work and business, learning and wellness, offline and mobile,
 commercial features, hardening and testing.

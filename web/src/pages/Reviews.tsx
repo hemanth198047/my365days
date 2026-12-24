@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { api } from '../api';
 import { Err, Field, formData, iso, nice, Page, State, useGet, useSave } from '../ui';
 
@@ -30,6 +31,12 @@ export default function Reviews() {
   const q = useGet(`/reviews?period=${period}&start=${start}&end=${end}`);
   const save = useSave((v: any) => api('/reviews', 'PUT', v));
   const r = q.data?.review;
+  const ai = useGet('/ai');
+  const draft = useMutation({ mutationFn: async () => {
+    const out = await api('/ai/summary', 'POST', q.data.evidence);
+    const box = document.querySelector<HTMLTextAreaElement>('textarea[name=summary]');
+    if (box) box.value = out.summary;
+  } });
   return (
     <Page title="Reviews" actions={<>
       <select value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Review type">{PERIODS.map((p) => <option key={p} value={p}>{nice(p)}</option>)}</select>
@@ -38,7 +45,8 @@ export default function Reviews() {
       <p className="muted">{start === end ? start : `${start} to ${end}`}</p>
       <State q={q} />
       {q.data && <>
-        <section className="panel"><h2 style={{ marginTop: 0 }}>From your records</h2><ul>{q.data.evidence.map((e: string) => <li key={e}>{e}</li>)}</ul></section>
+        <section className="panel"><h2 style={{ marginTop: 0 }}>From your records</h2><ul>{q.data.evidence.map((e: string) => <li key={e}>{e}</li>)}</ul>
+          {ai.data?.configured && <button onClick={() => draft.mutate()} disabled={draft.isPending}>Draft summary with AI</button>}<Err e={draft.error} /></section>
         <form key={`${period}${start}${q.dataUpdatedAt}`} className="panel" onSubmit={(e) => {
           const f = formData(e);
           save.mutate({ ...f, approved: !!f.approved, period, startDate: start, endDate: end });

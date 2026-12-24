@@ -5,3 +5,5 @@
 4. **Minutes from local midnight**: blocks store `day`, `start_min`, `end_min` (up to 2880 to cross midnight) in the user's time zone. Timers use instants.
 5. **Stateless access token plus single-use refresh token** stored hashed. The web client keeps tokens in local storage; revisit (HttpOnly cookie) in hardening.
 6. **Profile data stays out of the repository**: personal plans enter only through import.
+7. **AI is optional and advisory**: configured only by server environment. Data is shared per category, none by default. Model output is validated and becomes a proposal; it never writes to the planner on its own.
+8. **Plain HTTP client for providers**: one small class instead of four SDKs.

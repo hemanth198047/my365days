@@ -17,7 +17,8 @@ public class DataController {
 
     private static final List<String> TABLES = List.of("profile", "goal", "task", "routine", "planned_day", "time_block", "daily_plan",
             "daily_track", "financial_entry", "financial_target", "weekly_review", "periodic_review", "focus_session", "focus_step",
-            "plan_change", "routine_override", "reminder_snooze");
+            "plan_change", "routine_override", "reminder_snooze",
+            "ai_settings", "ai_usage", "ai_message", "ai_memory", "ai_proposal");
 
     private final Db db;
     private final Current current;
