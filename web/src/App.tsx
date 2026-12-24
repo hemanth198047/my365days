@@ -1,0 +1,32 @@
+import { useEffect, useState } from 'react';
+import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { signedIn } from './api';
+import Auth from './pages/Auth';
+import { routes } from './routes';
+
+export default function App() {
+  const [authed, setAuthed] = useState(signedIn());
+  const client = useQueryClient();
+  useEffect(() => {
+    const sync = () => { setAuthed(signedIn()); if (!signedIn()) client.clear(); };
+    window.addEventListener('auth', sync);
+    return () => window.removeEventListener('auth', sync);
+  }, [client]);
+
+  if (!authed) return <Auth />;
+  return (
+    <div className="shell">
+      <nav aria-label="Main">
+        <strong>My365Days</strong>
+        {routes.map((r) => <NavLink key={r.path} to={r.path}>{r.label}</NavLink>)}
+      </nav>
+      <main>
+        <Routes>
+          {routes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
+          <Route path="*" element={<Navigate to={routes[0].path} replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,17 @@
+server:
+  port: ${PORT:8080}
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/my365days}
+    username: ${DB_USER:my365days}
+    password: ${DB_PASSWORD:my365days}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+app:
+  # Required, at least 32 characters. The application refuses to start without it.
+  jwt-secret: ${JWT_SECRET:}
+  access-token-minutes: 30
+  refresh-token-days: 30
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}

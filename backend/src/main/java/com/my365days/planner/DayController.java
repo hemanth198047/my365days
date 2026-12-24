@@ -1,0 +1,90 @@
+package com.my365days.planner;
+
+import com.my365days.core.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.time.LocalDate;
+import java.util.*;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/days/{day}")
+public class DayController {
+    public enum BlockStatus { COMPLETE, PARTIAL, SKIPPED, RESCHEDULED, IN_PROGRESS }
+
+    public record Block(@Min(0) @Max(1439) int startMin, @Min(1) @Max(2880) int endMin,
+                        @NotBlank @Size(max = 80) String category, @NotBlank @Size(max = 1000) String activity,
+                        BlockStatus status, @Size(max = 2000) String actualNote, @Min(0) @Max(1440) Integer actualMin,
+                        boolean locked, UUID taskId) {}
+
+    private final Db db;
+    private final Current current;
+    private final DayService days;
+
+    DayController(Db db, Current current, DayService days) {
+        this.db = db;
+        this.current = current;
+        this.days = days;
+    }
+
+    @GetMapping
+    public Map<String, Object> get(@PathVariable LocalDate day) {
+        UUID ws = current.workspace();
+        return Map.of("day", day, "stored", days.stored(ws, day), "blocks", days.blocks(ws, day));
+    }
+
+    /** Stores the routine preview so individual blocks can be tracked. */
+    @PostMapping("/materialize")
+    public Map<String, Object> materialize(@PathVariable LocalDate day) {
+        days.materialize(current.workspace(), day);
+        return get(day);
+    }
+
+    @PostMapping("/blocks")
+    @Transactional
+    public Map<String, Object> add(@PathVariable LocalDate day, @Valid @RequestBody Block b) {
+        UUID ws = current.workspace();
+        days.materialize(ws, day);
+        UUID id = UUID.randomUUID();
+        check(ws, day, id, b);
+        db.update("""
+                insert into time_block(start_min, end_min, category, activity, status, actual_note, actual_min, locked, task_id,
+                  id, workspace_id, day) values (?,?,?,?,?,?,?,?,?,?,?,?)""", values(ws, b, id, day));
+        return Map.of("id", id);
+    }
+
+    @PutMapping("/blocks/{id}")
+    @Transactional
+    public void update(@PathVariable LocalDate day, @PathVariable UUID id, @Valid @RequestBody Block b) {
+        UUID ws = current.workspace();
+        check(ws, day, id, b);
+        db.require(db.update("""
+                update time_block set start_min=?, end_min=?, category=?, activity=?, status=?, actual_note=?, actual_min=?,
+                  locked=?, task_id=? where id=? and workspace_id=? and day=?""", values(ws, b, id, day)));
+    }
+
+    @DeleteMapping("/blocks/{id}")
+    public void delete(@PathVariable LocalDate day, @PathVariable UUID id) {
+        if (db.update("delete from time_block where id = ? and workspace_id = ? and day = ? and status is null",
+                id, current.workspace(), day) == 0)
+            throw ApiException.bad("Blocks with recorded actuals are kept as history and cannot be deleted");
+    }
+
+    private Object[] values(UUID ws, Block b, UUID id, LocalDate day) {
+        return new Object[]{b.startMin(), b.endMin(), b.category(), b.activity(), b.status(), b.actualNote(),
+                b.actualMin(), b.locked(), b.taskId(), id, ws, day};
+    }
+
+    /** Rejects overlaps, including blocks that cross midnight from the previous day or into the next one. */
+    private void check(UUID ws, LocalDate day, UUID id, Block b) {
+        if (b.endMin() <= b.startMin()) throw ApiException.bad("The end time must be after the start time");
+        if (b.taskId() != null) db.one("select 1 from task where id = ? and workspace_id = ?", b.taskId(), ws);
+        var clash = db.find("""
+                select activity from time_block
+                where workspace_id = ? and id <> ? and day between ? and ?
+                  and (day - ?::date) * 1440 + start_min < ? and (day - ?::date) * 1440 + end_min > ?
+                limit 1""", ws, id, day.minusDays(1), day.plusDays(1), day, b.endMin(), day, b.startMin());
+        if (clash.isPresent()) throw ApiException.conflict("Overlaps with: " + clash.get().get("activity"));
+    }
+}

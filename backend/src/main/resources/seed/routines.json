@@ -1,0 +1,1210 @@
+[
+{
+"name": "Adult office",
+"variant": "Weekday",
+"weekdays": 31,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health / hygiene",
+"activity": "Freshen up, water, walk or gentle exercise; bath"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "Family / personal",
+"activity": "Breakfast, family check-in, prepare for the day"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "Travel / buffer",
+"activity": "Commute or transition to work; adjust for location"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "Official work",
+"activity": "Plan official priorities, correspondence and stand-up"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "Official work",
+"activity": "Architecture deep work; design / technical problem solving"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "Official work",
+"activity": "Official project delivery; design and review"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "Official work",
+"activity": "Team collaboration, documentation or meetings"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "Meal / recovery",
+"activity": "Lunch, short walk and screen break"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "Official work",
+"activity": "Official delivery and focused design work"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "Official work",
+"activity": "Meetings, stakeholder alignment and decisions"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Official work",
+"activity": "Architecture review, mentoring and delivery"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "Official work",
+"activity": "Close tasks, update team and plan tomorrow"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "Travel / buffer",
+"activity": "Commute / debrief; transition out of official work"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Family / personal",
+"activity": "Dinner, family conversation and children’s support"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "Second income",
+"activity": "List projects and define the one-product rule: Define the smallest next action and a measurable result."
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Wind-down",
+"activity": "Prepare clothes and tomorrow’s top priorities; hygiene; screen-free wind-down"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+}
+]
+},
+{
+"name": "Adult office",
+"variant": "Weekend",
+"weekdays": 96,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health / hygiene",
+"activity": "Freshen up, water, walk or gentle exercise; bath"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "Family / personal",
+"activity": "Breakfast, family check-in, prepare for the day"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "Personal / buffer",
+"activity": "Household chores, errands or personal reading"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "Second income",
+"activity": "List projects and define the one-product rule: Plan and tackle the week’s deliverable"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "Second income",
+"activity": "List projects and define the one-product rule: Execute and test; limit scope"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "Second income",
+"activity": "List projects and define the one-product rule: Finish, document results and stop"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "Family / personal",
+"activity": "Lunch and downtime"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "Family / personal",
+"activity": "Rest / quiet time"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "Family / personal",
+"activity": "Help with store or household needs; flexible"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "Family / personal",
+"activity": "Family time or personal errands"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Family / personal",
+"activity": "Outdoor activity or hobby"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "Family / personal",
+"activity": "Unallocated buffer, relaxation or family support"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "Family / personal",
+"activity": "Family time and dinner preparation"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Family / personal",
+"activity": "Dinner and conversation"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "Family / personal",
+"activity": "Leisure / family; plan the next day if needed"
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Family / personal",
+"activity": "Hygiene, reading and screen-free wind-down"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep; phone away"
+}
+]
+},
+{
+"name": "Class 12",
+"variant": "Weekday",
+"weekdays": 31,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health",
+"activity": "Freshen up, breakfast and light movement"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "School / study",
+"activity": "Prepare bag, breakfast and school travel"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "School / study",
+"activity": "School / lunch break"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "Health",
+"activity": "Return home, snack and unwind"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Health",
+"activity": "Outdoor activity / sports and snack"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "School / study",
+"activity": "Priority subject revision / practice (with breaks)"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "School / study",
+"activity": "Revision, practice or lab work (with breaks)"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Family",
+"activity": "Dinner and family conversation"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "School / study",
+"activity": "Light revision / planning, then unwind"
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Health",
+"activity": "Hygiene, screen-free wind-down"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep"
+}
+]
+},
+{
+"name": "Class 12",
+"variant": "Weekend",
+"weekdays": 96,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health",
+"activity": "Freshen up, breakfast and light movement"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "Family",
+"activity": "Hobby, breakfast or family time"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "Revision",
+"activity": "one subject / practice questions"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "Health",
+"activity": "Break and outdoor play"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "School / study",
+"activity": "Study / creative project"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "Family",
+"activity": "Play, hobbies or time with family"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "Family",
+"activity": "Lunch and rest"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "Family",
+"activity": "Lunch and rest"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "School / study",
+"activity": "Friends, hobbies or optional revision"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "School / study",
+"activity": "Friends, hobbies or optional revision"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Health",
+"activity": "Outdoor activity / sports and snack"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "School / study",
+"activity": "Priority subject revision / practice (with breaks)"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "School / study",
+"activity": "Revision, practice or lab work (with breaks)"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Family",
+"activity": "Dinner and family conversation"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "School / study",
+"activity": "Light revision / planning, then unwind"
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Health",
+"activity": "Hygiene, screen-free wind-down"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep"
+}
+]
+},
+{
+"name": "Class 6",
+"variant": "Weekday",
+"weekdays": 31,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health",
+"activity": "Freshen up, breakfast and light movement"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "School / study",
+"activity": "Prepare bag, breakfast and school travel"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "School / study",
+"activity": "School / lunch break"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "School / study",
+"activity": "School classes and learning"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "Health",
+"activity": "Return home, snack and unwind"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Health",
+"activity": "Outdoor activity / sports and snack"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "School / study",
+"activity": "Homework / reading (with breaks)"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "Recreation",
+"activity": "Play / creative activity"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Family",
+"activity": "Dinner and family conversation"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "School / study",
+"activity": "Pack school bag, read and wind down"
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep"
+}
+]
+},
+{
+"name": "Class 6",
+"variant": "Weekend",
+"weekdays": 96,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health",
+"activity": "Freshen up, breakfast and light movement"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "Family",
+"activity": "Hobby, breakfast or family time"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "Revision",
+"activity": "one subject / practice questions"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "Health",
+"activity": "Break and outdoor play"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "School / study",
+"activity": "Study / creative project"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "Family",
+"activity": "Play, hobbies or time with family"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "Family",
+"activity": "Lunch and rest"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "Family",
+"activity": "Lunch and rest"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "School / study",
+"activity": "Friends, hobbies or optional revision"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "School / study",
+"activity": "Friends, hobbies or optional revision"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Health",
+"activity": "Outdoor activity / sports and snack"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "School / study",
+"activity": "Homework / reading (with breaks)"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "Recreation",
+"activity": "Play / creative activity"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Family",
+"activity": "Dinner and family conversation"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "School / study",
+"activity": "Pack school bag, read and wind down"
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep"
+}
+]
+},
+{
+"name": "Retail owner",
+"variant": "Weekday",
+"weekdays": 31,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health",
+"activity": "Freshen up, walking / movement"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "Family",
+"activity": "Breakfast and family time"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "Store",
+"activity": "Household tasks and prepare for store"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "Store",
+"activity": "Travel, open / review store priorities"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "Store",
+"activity": "Customer service and shop opening"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "Store",
+"activity": "Store merchandising / inventory"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "Store",
+"activity": "Sales and customer assistance"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "Store",
+"activity": "Lunch and break; arrange shop coverage"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "Store",
+"activity": "Stock follow-up and vendor messages"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "Store",
+"activity": "Customer service / arrange shelves"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Store",
+"activity": "Sales and customer assistance"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "Store",
+"activity": "Stock and sales records"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "Store",
+"activity": "Customer service / restocking"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Store",
+"activity": "Close and reconcile; arrange next day"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "Family",
+"activity": "Dinner, family and personal time"
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Health",
+"activity": "Wind down and prepare for tomorrow"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep"
+}
+]
+},
+{
+"name": "Retail owner",
+"variant": "Weekend",
+"weekdays": 96,
+"blocks": [
+{
+"startMin": 0,
+"endMin": 60,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 60,
+"endMin": 120,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 120,
+"endMin": 180,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 180,
+"endMin": 240,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 240,
+"endMin": 300,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 300,
+"endMin": 360,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 360,
+"endMin": 420,
+"category": "Health",
+"activity": "Freshen up, walking / movement"
+},
+{
+"startMin": 420,
+"endMin": 480,
+"category": "Family",
+"activity": "Breakfast and family time"
+},
+{
+"startMin": 480,
+"endMin": 540,
+"category": "Store",
+"activity": "Household tasks and prepare for store"
+},
+{
+"startMin": 540,
+"endMin": 600,
+"category": "Store",
+"activity": "Travel, open / review store priorities"
+},
+{
+"startMin": 600,
+"endMin": 660,
+"category": "Store",
+"activity": "Customer service and shop opening"
+},
+{
+"startMin": 660,
+"endMin": 720,
+"category": "Store",
+"activity": "Store merchandising / inventory"
+},
+{
+"startMin": 720,
+"endMin": 780,
+"category": "Store",
+"activity": "Sales and customer assistance"
+},
+{
+"startMin": 780,
+"endMin": 840,
+"category": "Store",
+"activity": "Lunch and break; arrange shop coverage"
+},
+{
+"startMin": 840,
+"endMin": 900,
+"category": "Recreation",
+"activity": "Arrange coverage / personal break"
+},
+{
+"startMin": 900,
+"endMin": 960,
+"category": "Store",
+"activity": "Customer service / arrange shelves"
+},
+{
+"startMin": 960,
+"endMin": 1020,
+"category": "Store",
+"activity": "Sales and customer assistance"
+},
+{
+"startMin": 1020,
+"endMin": 1080,
+"category": "Store",
+"activity": "Stock and sales records"
+},
+{
+"startMin": 1080,
+"endMin": 1140,
+"category": "Store",
+"activity": "Customer service / restocking"
+},
+{
+"startMin": 1140,
+"endMin": 1200,
+"category": "Store",
+"activity": "Close and reconcile; arrange next day"
+},
+{
+"startMin": 1200,
+"endMin": 1260,
+"category": "Family",
+"activity": "Dinner, family and personal time"
+},
+{
+"startMin": 1260,
+"endMin": 1320,
+"category": "Health",
+"activity": "Wind down and prepare for tomorrow"
+},
+{
+"startMin": 1320,
+"endMin": 1380,
+"category": "Sleep",
+"activity": "Sleep"
+},
+{
+"startMin": 1380,
+"endMin": 1440,
+"category": "Sleep",
+"activity": "Sleep"
+}
+]
+}
+]
