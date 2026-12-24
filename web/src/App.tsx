@@ -5,6 +5,7 @@ import { signedIn } from './api';
 import Auth from './pages/Auth';
 import { routes } from './routes';
 import Reminders from './Reminders';
+import Sync from './Sync';
 
 export default function App() {
   const [authed, setAuthed] = useState(signedIn());
@@ -23,6 +24,7 @@ export default function App() {
         {routes.map((r) => <NavLink key={r.path} to={r.path}>{r.label}</NavLink>)}
       </nav>
       <main>
+        <Sync />
         <Reminders />
         <Routes>
           {routes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}

@@ -22,15 +22,9 @@ export default function Today() {
   const current = blocks.find((b) => min >= b.startMin && min < b.endMin);
   const next = blocks.find((b) => b.startMin > min);
 
-  /** Stores the day first when needed, then applies the change to the matching block. */
-  const act = useSave(async (change: (b: Block) => Partial<Block>) => {
-    if (!current) return;
-    let block = current;
-    if (!q.data!.stored) {
-      const stored = await api<{ blocks: Block[] }>(`/days/${day}/materialize`, 'POST');
-      block = stored.blocks.find((b) => b.startMin === current.startMin)!;
-    }
-    await api(`/days/${day}/blocks/${block.id}`, 'PUT', { ...block, ...change(block) });
+  /** Sent by start time so it also works on a computed day, and can wait in the queue while offline. */
+  const act = useSave(async (change: (b: Block) => { status?: string; note?: string | null; actualMin?: number }) => {
+    if (current) await api(`/days/${day}/progress`, 'POST', { startMin: current.startMin, ...change(current) });
   });
 
   const extend = useSave(async () => {
@@ -70,7 +64,7 @@ export default function Today() {
           </div>
           <form className="row" style={{ marginTop: '.5rem' }} onSubmit={(e) => {
             const form = e.currentTarget; const f = formData(e);
-            act.mutate(() => ({ actualNote: f.note }), { onSuccess: () => form.reset() });
+            act.mutate(() => ({ note: f.note }), { onSuccess: () => form.reset() });
           }}>
             <input name="note" required placeholder="Note or evidence" aria-label="Note or evidence" />
             <button>Add note</button>

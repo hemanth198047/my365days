@@ -54,6 +54,20 @@ public class DayController {
         return Map.of("id", id);
     }
 
+    public record Progress(@Min(0) @Max(2879) int startMin, @Pattern(regexp = "IN_PROGRESS|COMPLETE|PARTIAL|SKIPPED") String status,
+                           @Size(max = 2000) String note, @Min(0) @Max(1440) Integer actualMin) {}
+
+    /** Records progress by start time, so it works on a computed day and can be queued while offline. */
+    @PostMapping("/progress")
+    @Transactional
+    public void progress(@PathVariable LocalDate day, @Valid @RequestBody Progress p) {
+        UUID ws = current.workspace();
+        days.materialize(ws, day);
+        db.require(db.update("""
+                update time_block set status = coalesce(?, status), actual_note = coalesce(?, actual_note), actual_min = coalesce(?, actual_min)
+                where workspace_id = ? and day = ? and start_min = ?""", p.status(), p.note(), p.actualMin(), ws, day, p.startMin()));
+    }
+
     @PutMapping("/blocks/{id}")
     @Transactional
     public void update(@PathVariable LocalDate day, @PathVariable UUID id, @Valid @RequestBody Block b) {

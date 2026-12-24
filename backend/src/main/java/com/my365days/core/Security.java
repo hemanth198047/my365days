@@ -61,8 +61,8 @@ public class Security {
     CorsConfigurationSource cors(@Value("${app.cors-origins}") String origins) {
         var c = new CorsConfiguration();
         c.setAllowedOrigins(List.of(origins.split(",")));
-        c.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
-        c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
         c.setExposedHeaders(List.of("Content-Disposition"));
         var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", c);

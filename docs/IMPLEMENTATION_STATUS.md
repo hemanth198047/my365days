@@ -83,7 +83,16 @@
 | F78 | Exam countdown and weak subjects | Checked | yes | yes | no | averages, no trend |
 | F79 | Recurring revenue, conversion, idea score | Checked | yes | yes | no | run rate from customer records, separate from recorded income |
 | F80 | Work, learning and wellness summaries | Checked | yes | yes | no | counts and 7-day averages |
+| F81 | Installable web app | Builds | yes | n/a | no | not tried in a browser |
+| F82 | Web app opens offline | Builds | n/a | yes | no | service worker not exercised |
+| F83 | Saved copies for offline reading | Builds | n/a | yes | no | kept in browser storage until sign-out |
+| F84 | Offline change queue | Builds | yes | yes | no | only the listed safe changes; screen shows them after sync |
+| F85 | Safe resend of queued changes | Checked | yes | yes | no | keys are not yet expired |
+| F86 | Sync status and refused changes | Builds | n/a | yes | no | refused changes can only be discarded |
+| F87 | Mobile sign-in with keychain storage | Type-checked and bundled | yes | n/a | yes | no registration |
+| F88 | Mobile Today with progress | Type-checked and bundled; progress API checked | yes | n/a | yes | no extend or notes |
+| F89 | Mobile tasks, goals, habits, family lists | Type-checked and bundled | yes | n/a | yes | goals are read-only |
+| F90 | Mobile local reminders and offline queue | Type-checked and bundled | yes | n/a | yes | reminders set by button, today only |
 
 ## Not started
-Batches 9 to 11 in `IMPLEMENTATION_PLAN.md`: offline and mobile,
-commercial features, hardening and testing.
+Batches 10 and 11 in `IMPLEMENTATION_PLAN.md`: commercial features, hardening and testing.

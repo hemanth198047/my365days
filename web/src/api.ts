@@ -1,3 +1,5 @@
+import { enqueue, forget, queue, queueable, recall, remember, setQueue } from './offline';
+
 const KEY = 'my365.tokens';
 type Tokens = { accessToken: string; refreshToken: string };
 
@@ -6,7 +8,7 @@ const read = (): Tokens | null => {
 };
 export const signedIn = () => !!read();
 export const setTokens = (t: Tokens | null) => {
-  if (t) localStorage.setItem(KEY, JSON.stringify(t)); else localStorage.removeItem(KEY);
+  if (t) localStorage.setItem(KEY, JSON.stringify(t)); else { localStorage.removeItem(KEY); forget(); }
   window.dispatchEvent(new Event('auth'));
 };
 
@@ -24,6 +26,10 @@ function refresh() {
   return refreshing;
 }
 
+export class HttpError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
 export async function raw(path: string, init: RequestInit = {}, retry = true): Promise<Response> {
   const t = read();
   const headers = new Headers(init.headers);
@@ -33,15 +39,53 @@ export async function raw(path: string, init: RequestInit = {}, retry = true): P
   if (r.status === 401 && retry && t && (await refresh())) return raw(path, init, false);
   if (!r.ok) {
     const body = await r.json().catch(() => null);
-    throw new Error(body?.error ?? `Request failed (${r.status})`);
+    throw new HttpError(body?.error ?? `Request failed (${r.status})`, r.status);
   }
   return r;
 }
 
+/** fetch throws a TypeError only when the server cannot be reached. */
+const offline = (e: unknown) => e instanceof TypeError;
+
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const r = await raw(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
-  const text = await r.text();
+  const payload = body === undefined ? undefined : JSON.stringify(body);
+  let text: string;
+  try {
+    text = await (await raw(path, { method, body: payload })).text();
+    if (method === 'GET') remember(path, text);
+  } catch (e) {
+    if (!offline(e)) throw e;
+    const saved = method === 'GET' ? recall(path) : null;
+    if (saved !== null) text = saved;
+    else if (method !== 'GET' && queueable(path)) { enqueue({ path, method, body: payload }); return { queued: true } as T; }
+    else throw new Error('You are offline, and this needs a connection');
+  }
   return (text ? JSON.parse(text) : undefined) as T;
+}
+
+let flushing = false;
+/** Sends queued changes in order. A refused change is kept and shown; a lost connection stops the run. */
+export async function flush(): Promise<number> {
+  if (flushing) return 0;
+  flushing = true;
+  let sent = 0;
+  try {
+    for (const c of queue().filter((x) => !x.error)) {
+      try {
+        const r = await raw(c.path, { method: c.method, body: c.body, headers: { 'Idempotency-Key': c.id } });
+        if (r.status === 425) break;
+        sent++;
+        setQueue(queue().filter((x) => x.id !== c.id));
+      } catch (e) {
+        if (e instanceof HttpError && e.status !== 425 && e.status !== 401 && e.status < 500) {
+          setQueue(queue().map((x) => (x.id === c.id ? { ...x, error: e.message } : x)));
+        } else break;
+      }
+    }
+  } finally {
+    flushing = false;
+  }
+  return sent;
 }
 
 export async function signOut() {
