@@ -157,8 +157,8 @@
 | F151 | Mobile focus timer with end notification | Bundles | yes | yes | yes | not run on a device |
 
 ## Still to do
-**Testing and hardening (batch 11):** automated tests, authorization tests, security review, using every screen, Docker images, PowerShell scripts, a device run of the mobile app.
+**Testing and hardening:** automated tests, authorization tests, security review, using every screen, PowerShell scripts, a device run of the mobile app.
 
-**Coding not done, needs outside accounts or keys:** online payments; direct calendar, task and file integrations; email (verification, password reset) and push notifications; a check against a real AI provider; app store builds.
+**Needs your accounts or keys to finish and check:** a real AI provider, mail service, Razorpay, Google, Microsoft, Todoist and Notion apps, Expo project, app store accounts.
 
-**Coding not done, needs no account:** voice input and output; multi-year and hour or minute calendar views; dragging schedule blocks; a template marketplace; most areas in the mobile app (it covers today, tasks, goals, habits and family lists); specification documents (requirements, database, API, security review, test report).
+**Not built, compared with the original specification:** see the "Missing" column of `FEATURE_TRACEABILITY.md`.

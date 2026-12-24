@@ -27,10 +27,26 @@ Not provided yet: central log collection, metrics and alerting, zero-downtime up
 
 ## Plans and limits
 `BILLING_ENFORCE=false` (default) leaves every feature open. With `true`, plan limits apply and new accounts get a 14-day trial.
-No payment provider is connected. An operator sets a plan in the database:
+Online payment is described in `MONETIZATION_GUIDE.md`. An operator can also set a plan in the database:
 
 ```sql
 update app_user set plan = 'FAMILY', plan_until = now() + interval '1 year' where email = 'person@example.com';
 ```
 
 Calendar subscription addresses contain a secret token. Treat web server access logs that record them as sensitive.
+
+## Optional services
+Each stays off, and the app says so, until configured. Keys go only in `deploy/env/<env>.env`. Set `PUBLIC_URL` correctly first: links and redirects are built from it.
+
+| Service | Settings | Also needed |
+|---|---|---|
+| AI | `AI_*` | a provider key or a local Ollama |
+| Email | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | a mail service |
+| Browser push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `node scripts/vapid-keys.mjs` creates them; HTTPS |
+| Mobile push | `EXPO_PUSH_ENABLED=true` | an Expo project (see the mobile guide) |
+| Payment | `RAZORPAY_*`, `BILLING_PRICES` | see `MONETIZATION_GUIDE.md` |
+| Connections | `TOKEN_KEY` (`openssl rand -base64 32`) and `<SERVICE>_CLIENT_ID` / `_SECRET` | an app registered with each service |
+
+Redirect address to register with each service: `<PUBLIC_URL>/connect/callback/GOOGLE`, `.../MICROSOFT`, `.../TODOIST`, `.../NOTION`.
+Google requires its verification process before the calendar and task scopes can be offered to the public.
+Keep `TOKEN_KEY` safe and unchanged; without it stored connections cannot be read.

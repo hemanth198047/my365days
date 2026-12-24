@@ -10,4 +10,6 @@
 9. **Family data is separate**: family tables are reached through the caller's membership (itself found by `Current.workspace()`). Private planner data stays in personal workspaces; only busy times and expenses a member chooses to share cross over.
 10. **One validated record store for student, work, business, learning and wellness**: field definitions live in `ModuleTypes`, values in `module_record`. Quicker to build and extend than 25 tables, at the cost of weaker database constraints. Move a type to its own table if it needs heavier queries. These records are not part of the AI context.
 11. **Offline is read copies plus a change queue**: no local database or merge engine. Queued changes carry an `Idempotency-Key`; the last write wins. Proper conflict handling would need versioned rows.
-12. **No simulated commerce or integrations**: limits are enforced server-side when `BILLING_ENFORCE` is on, plans are set by an operator, and other services are shown as not connected.
+12. **No simulated commerce or integrations**: limits are enforced server-side when `BILLING_ENFORCE` is on, plans are set by an operator, and other services are shown as not connected. (Replaced by 13 and 14.)
+13. **Payment links, not stored cards**: Razorpay hosts payment; a plan changes only on a signed webhook. One-off periods, no auto-renewal.
+14. **Connections import one way**: read-only, tokens encrypted, never presented as working until configured.

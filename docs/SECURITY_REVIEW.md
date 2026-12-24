@@ -1,0 +1,27 @@
+# Security
+
+**This is a description by the authors, not a review.** No independent review, penetration test or automated authorization test has been done. Do not treat the app as ready for strangers' data.
+
+## Controls in the code
+- Passwords hashed with BCrypt (cost 12). Access tokens signed (HS256), 30 minutes. Refresh tokens single-use and stored hashed.
+- Sign-in and other `/api/auth` calls are rate limited.
+- Data queries are scoped by the caller's workspace, family membership or user id.
+- SQL uses bound parameters. CSV output is protected against formulas.
+- Outside-service tokens are encrypted (AES-256-GCM). Sign-in state is single-use, expires and is tied to the user.
+- Payment webhooks need a valid signature; amount and currency are checked against the order.
+- Push addresses are limited to known push services.
+- AI: nothing is shared until chosen; output is validated and needs approval. It cannot call the API.
+- The web container sends a content security policy and refuses framing.
+
+## Known weaknesses
+- The web app keeps tokens in browser storage, so a script injection would expose them.
+- No audit log.
+- Rate limits and reminder delivery assume one server instance.
+- No account lockout. Registration reveals whether an email is already registered.
+- Disconnecting a service deletes the stored token but does not revoke it at the service.
+- The calendar feed address contains its secret; access logs can record it.
+- Database contents other than service tokens rely on disk encryption set up by the operator.
+- Template reports can be abused: three accounts hide a template, and there is no moderator.
+- Deleting an account also deletes its payment records, which an operator may be required to keep.
+- Child accounts: age is not verified and no child-privacy compliance work has been done.
+- Mobile dependency audit reported moderate findings that have not been assessed.
