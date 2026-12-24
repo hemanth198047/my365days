@@ -16,7 +16,16 @@ public class AiService {
     private final Db db;
     private final LlmClient llm;
 
-    AiService(Db db, LlmClient llm, com.my365days.billing.Entitlements entitlements) {
+    /** Recorded with each request, so a change in wording can be told apart later. Raise it when a prompt changes. */
+    public static final String PROMPT_VERSION = "3";
+
+    private final double inputPrice, outputPrice;
+
+    AiService(Db db, LlmClient llm, com.my365days.billing.Entitlements entitlements,
+              @org.springframework.beans.factory.annotation.Value("${ai.price-input-per-million:0}") double inputPrice,
+              @org.springframework.beans.factory.annotation.Value("${ai.price-output-per-million:0}") double outputPrice) {
+        this.inputPrice = inputPrice;
+        this.outputPrice = outputPrice;
         this.entitlements = entitlements;
         this.db = db;
         this.llm = llm;
@@ -46,19 +55,48 @@ public class AiService {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "You have reached today's AI request limit");
         if ((Long) u.get("tokensThisMonth") >= ((Number) s.get("monthlyTokens")).longValue())
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "You have reached this month's AI token limit");
+        // The same summary or breakdown asked again within a day is answered from the last reply. Chat is never cached.
+        String key = purpose.equals("chat") ? null : hash(llm.model + PROMPT_VERSION + system + messages);
+        if (key != null) {
+            var hit = db.find("select reply from ai_cache where workspace_id = ? and key = ? and at > now() - interval '24 hours'", ws, key);
+            if (hit.isPresent()) return (String) hit.get().get("reply");
+        }
         try {
             var reply = llm.complete(system, messages);
-            record(ws, purpose, reply.inputTokens(), reply.outputTokens(), true);
+            record(ws, purpose, reply.provider(), reply.model(), reply.inputTokens(), reply.outputTokens(), true);
+            if (key != null) {
+                db.update("delete from ai_cache where workspace_id = ? and at < now() - interval '24 hours'", ws);
+                db.update("insert into ai_cache(workspace_id, key, reply) values (?,?,?) on conflict (workspace_id, key) do update set reply = excluded.reply, at = now()",
+                        ws, key, reply.text());
+            }
             return reply.text();
         } catch (ApiException e) {
-            if (llm.configured()) record(ws, purpose, 0, 0, false);
+            if (llm.configured()) record(ws, purpose, llm.provider, llm.model, 0, 0, false);
             throw e;
         }
     }
 
-    private void record(UUID ws, String purpose, int in, int out, boolean ok) {
-        db.update("insert into ai_usage(id, workspace_id, purpose, provider, model, input_tokens, output_tokens, ok) values (?,?,?,?,?,?,?,?)",
-                UUID.randomUUID(), ws, purpose, llm.provider, llm.model, in, out, ok);
+    private void record(UUID ws, String purpose, String provider, String model, int in, int out, boolean ok) {
+        db.update("insert into ai_usage(id, workspace_id, purpose, provider, model, input_tokens, output_tokens, ok, prompt_version) values (?,?,?,?,?,?,?,?,?)",
+                UUID.randomUUID(), ws, purpose, provider, model, in, out, ok, PROMPT_VERSION);
+    }
+
+    /** What this month's tokens cost at the prices set on the server, or null when no price is set. */
+    public java.math.BigDecimal monthCost(UUID ws) {
+        if (inputPrice <= 0 && outputPrice <= 0) return null;
+        var t = db.one("""
+                select coalesce(sum(input_tokens),0)::bigint as i, coalesce(sum(output_tokens),0)::bigint as o
+                from ai_usage where workspace_id = ? and at >= date_trunc('month', now())""", ws);
+        double cost = ((Number) t.get("i")).longValue() * inputPrice / 1e6 + ((Number) t.get("o")).longValue() * outputPrice / 1e6;
+        return java.math.BigDecimal.valueOf(cost).setScale(4, java.math.RoundingMode.HALF_UP);
+    }
+
+    private static String hash(String s) {
+        try {
+            return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     public String systemPrompt(UUID ws) {

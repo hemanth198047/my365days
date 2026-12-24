@@ -60,13 +60,13 @@ public class Providers {
                 q.put("response_type", "code");
                 q.put("access_type", "offline");
                 q.put("prompt", "consent");
-                q.put("scope", "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks.readonly https://www.googleapis.com/auth/drive.file");
+                q.put("scope", "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks.readonly https://www.googleapis.com/auth/drive.file");
                 yield "https://accounts.google.com/o/oauth2/v2/auth";
             }
             case MICROSOFT -> {
                 q.put("redirect_uri", redirect);
                 q.put("response_type", "code");
-                q.put("scope", "offline_access Calendars.Read Tasks.Read Files.ReadWrite");
+                q.put("scope", "offline_access Calendars.ReadWrite Tasks.Read Files.ReadWrite");
                 yield "https://login.microsoftonline.com/common/oauth2/v2.0/authorize";
             }
             case TODOIST -> {
@@ -207,6 +207,44 @@ public class Providers {
         }
         out.removeIf(t -> t.title().isBlank());
         return out;
+    }
+
+    /** Adds one event to the user's calendar and returns its id. */
+    public String createEvent(Id p, String token, String title, Instant start, Instant end) {
+        String address;
+        Map<String, Object> body;
+        if (p == Id.GOOGLE) {
+            address = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+            body = Map.of("summary", title, "description", "Added by My365Days",
+                    "start", Map.of("dateTime", start.toString()), "end", Map.of("dateTime", end.toString()));
+        } else if (p == Id.MICROSOFT) {
+            address = "https://graph.microsoft.com/v1.0/me/events";
+            body = Map.of("subject", title,
+                    "start", Map.of("dateTime", LocalDateTime.ofInstant(start, ZoneOffset.UTC).toString(), "timeZone", "UTC"),
+                    "end", Map.of("dateTime", LocalDateTime.ofInstant(end, ZoneOffset.UTC).toString(), "timeZone", "UTC"));
+        } else {
+            throw ApiException.bad("That service has no calendar here");
+        }
+        String id = send(HttpRequest.newBuilder(URI.create(url(address))).header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(write(body)))).path("id").asText("");
+        if (id.isEmpty()) throw new ApiException(HttpStatus.BAD_GATEWAY, "The service did not add the event");
+        return id;
+    }
+
+    /** Removes an event this app added earlier. One already deleted is not an error. */
+    public void deleteEvent(Id p, String token, String id) {
+        String address = p == Id.GOOGLE ? "https://www.googleapis.com/calendar/v3/calendars/primary/events/" : "https://graph.microsoft.com/v1.0/me/events/";
+        try {
+            var r = http.send(HttpRequest.newBuilder(URI.create(url(address + enc(id)))).header("Authorization", "Bearer " + token)
+                    .timeout(Duration.ofSeconds(30)).DELETE().build(), HttpResponse.BodyHandlers.discarding());
+            if (r.statusCode() >= 300 && r.statusCode() != 404 && r.statusCode() != 410)
+                throw new ApiException(HttpStatus.BAD_GATEWAY, "The service refused the request (" + r.statusCode() + ")");
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "The service could not be reached");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "The request was interrupted");
+        }
     }
 
     /** Writes one backup file to the user's own drive. */

@@ -1,3 +1,4 @@
+import ReminderKinds from './ReminderKinds';
 import { api } from '../api';
 import { Err, useGet, useSave } from '../ui';
 
@@ -27,6 +28,7 @@ export default function NotificationSettings() {
   return (
     <>
       <h2>Notifications</h2>
+      <ReminderKinds />
       {!s.email && <p className="muted">Email is not set up on this server.</p>}
       {s.email && !s.verified && <div className="row"><span>Your email address is not confirmed.</span><button onClick={() => verify.mutate()}>Send confirmation link</button>{verify.isSuccess && <span role="status">Sent.</span>}</div>}
       {s.email && <label className="row"><input type="checkbox" checked={s.emailReminders} disabled={!s.verified} onChange={(e) => prefer.mutate(e.target.checked)} /> Email me reminders</label>}

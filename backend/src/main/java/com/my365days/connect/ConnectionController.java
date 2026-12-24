@@ -26,8 +26,11 @@ public class ConnectionController {
     private final DataController data;
     private final ObjectMapper json;
     private final String appUrl;
+    private final com.my365days.planner.DayService days;
 
-    ConnectionController(Db db, Current current, Providers providers, Vault vault, DataController data, ObjectMapper json, @Value("${app-url}") String appUrl) {
+    ConnectionController(Db db, Current current, Providers providers, Vault vault, DataController data, ObjectMapper json, @Value("${app-url}") String appUrl,
+                         com.my365days.planner.DayService days) {
+        this.days = days;
         this.db = db;
         this.current = current;
         this.providers = providers;
@@ -93,6 +96,9 @@ public class ConnectionController {
         var events = providers.events(provider, token, from, to, zone);
         if (provider == Id.GOOGLE || provider == Id.MICROSOFT)
             db.update("delete from external_event where workspace_id = ? and uid like ? and starts_at >= ? and starts_at < ?", ws, provider.name() + ":%", from, to);
+        var ours = new HashSet<Object>();
+        db.rows("select external_id from pushed_event where workspace_id = ? and provider = ?", ws, provider).forEach(r -> ours.add(r.get("externalId")));
+        events.removeIf(e -> ours.contains(e.id()));
         for (var e : events)
             db.update("""
                     insert into external_event(workspace_id, uid, title, starts_at, ends_at) values (?,?,?,?,?)
@@ -106,6 +112,37 @@ public class ConnectionController {
         }
         db.update("update connection set last_import_at = now() where workspace_id = ? and provider = ?", ws, provider);
         return Map.of("events", events.size(), "tasks", added);
+    }
+
+    /**
+     * Puts the next seven days of the plan into the user's own calendar, leaving out sleep. What this app added before for those days
+     * is removed first; nothing else in the calendar is touched. Not transactional on purpose: each event is remembered as it is made.
+     */
+    @PostMapping("/{provider}/push")
+    public Map<String, Integer> push(@PathVariable Id provider) {
+        if (provider != Id.GOOGLE && provider != Id.MICROSOFT) throw ApiException.bad("That service has no calendar here");
+        UUID ws = current.workspace();
+        String token = access(ws, provider);
+        ZoneId zone = ZoneId.of((String) db.one("select timezone from app_user where id = ?", current.user()).get("timezone"));
+        LocalDate today = LocalDate.now(zone);
+        for (var old : db.rows("select external_id from pushed_event where workspace_id = ? and provider = ? and day >= ?", ws, provider, today)) {
+            providers.deleteEvent(provider, token, (String) old.get("externalId"));
+            db.update("delete from pushed_event where workspace_id = ? and provider = ? and external_id = ?", ws, provider, old.get("externalId"));
+        }
+        int added = 0;
+        for (LocalDate day = today; day.isBefore(today.plusDays(7)); day = day.plusDays(1)) {
+            for (var b : days.blocks(ws, day)) {
+                if (((String) b.get("category")).toLowerCase(Locale.ROOT).startsWith("sleep")) continue;
+                var start = day.atStartOfDay(zone).plusMinutes((Integer) b.get("startMin")).toInstant();
+                var end = day.atStartOfDay(zone).plusMinutes((Integer) b.get("endMin")).toInstant();
+                String id = providers.createEvent(provider, token, cut((String) b.get("activity"), 200), start, end);
+                db.update("insert into pushed_event(workspace_id, provider, external_id, day) values (?,?,?,?) on conflict do nothing", ws, provider, id, day);
+                // Our own events must not come back as busy time on the next import.
+                db.update("delete from external_event where workspace_id = ? and uid = ?", ws, cut(provider.name() + ":" + id, 500));
+                added++;
+            }
+        }
+        return Map.of("added", added);
     }
 
     @PostMapping("/{provider}/backup")

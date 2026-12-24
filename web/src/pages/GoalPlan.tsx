@@ -17,10 +17,13 @@ export default function GoalPlan({ goal }: { goal: any }) {
   const upload = useSave((file: File) => { const body = new FormData(); body.append('file', file); return raw(`${base}/files`, { method: 'POST', body }); });
   const remove = useSave((id: string) => api(`${base}/files/${id}`, 'DELETE'));
   const get = useSave((f: any) => download(`${base}/files/${f.id}`, f.name));
+  const template = useSave(() => download(`${base}/template`, `${goal.title}.json`));
   const p = q.data;
   return (
     <details className="panel">
       <summary>Plan, budget and files</summary>
+      <button className="link" onClick={() => template.mutate()}>Save this goal's plan as a reusable file</button>
+      <Err e={template.error} />
       <form className="row" onSubmit={(e) => check.mutate(formData(e).hours ?? '')}>
         <input name="hours" type="number" min={1} step="any" placeholder="Total hours (optional)" aria-label="Total hours" />
         <button>Does it fit?</button>

@@ -50,6 +50,37 @@ public class TemplateController {
         if (n == 0) throw ApiException.notFound("No routine with that name");
     }
 
+    public record Block(@Min(0) @Max(1439) int startMin, @Min(1) @Max(2880) int endMin, @NotBlank @Size(max = 80) String category,
+                        @NotBlank @Size(max = 500) String activity) {}
+
+    public record Variant(@NotBlank @Size(max = 80) String variant, @Min(0) @Max(127) int weekdays, @NotNull @Size(max = 96) List<@Valid Block> blocks) {}
+
+    public record File(@NotBlank @Size(max = 80) String title, @Size(max = 500) String description, @NotEmpty @Size(max = 7) List<@Valid Variant> content) {}
+
+    @GetMapping("/{id}/file")
+    public Map<String, Object> file(@PathVariable UUID id) throws com.fasterxml.jackson.core.JsonProcessingException {
+        var t = db.one("select title, description, content::text as content from routine_template where id = ? and (owner_id = ? or (select count(*) from template_report r where r.template_id = routine_template.id) < ?)",
+                id, current.user(), HIDE_AFTER_REPORTS);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("title", t.get("title"));
+        out.put("description", t.get("description"));
+        out.put("content", new com.fasterxml.jackson.databind.ObjectMapper().readTree((String) t.get("content")));
+        return out;
+    }
+
+    /** Adds a template file to the caller's own list. */
+    @PostMapping("/import")
+    public void importFile(@Valid @RequestBody File f) throws com.fasterxml.jackson.core.JsonProcessingException {
+        UUID user = current.user();
+        if ((Integer) db.one("select count(*)::int as n from routine_template where owner_id = ?", user).get("n") >= 20)
+            throw ApiException.bad("Remove one of your templates before adding another");
+        for (var v : f.content())
+            for (var b : v.blocks())
+                if (b.endMin() <= b.startMin()) throw ApiException.bad("A block ends before it starts");
+        db.update("insert into routine_template(id, owner_id, title, description, content) values (?,?,?,?,?::jsonb)",
+                UUID.randomUUID(), user, f.title().trim(), f.description(), new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(f.content()));
+    }
+
     /** Copies the template into the caller's routines. It stays inactive until they switch to it. */
     @PostMapping("/{id}/use")
     @Transactional

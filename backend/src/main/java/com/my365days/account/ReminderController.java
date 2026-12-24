@@ -38,6 +38,22 @@ public class ReminderController {
                 current.workspace(), s.key(), Instant.now().plus(Duration.ofMinutes(s.minutes())));
     }
 
+    @GetMapping("/kinds")
+    public Map<String, Reminders.Pref> kinds() {
+        return reminders.preferences(current.workspace());
+    }
+
+    public record Kind(@Pattern(regexp = "blocks|meetings|learning|family|health|morning|evening") @NotNull String kind,
+                       boolean enabled, @Min(1) @Max(120) int leadMin) {}
+
+    @PutMapping("/kinds")
+    public void kind(@Valid @RequestBody Kind k) {
+        db.update("""
+                insert into notification_pref(workspace_id, kind, enabled, lead_min) values (?,?,?,?)
+                on conflict (workspace_id, kind) do update set enabled = excluded.enabled, lead_min = excluded.lead_min""",
+                current.workspace(), k.kind(), k.enabled(), k.leadMin());
+    }
+
     @PutMapping("/settings")
     public void settings(@Valid @RequestBody Settings s) {
         db.update("update app_user set reminders_enabled=?, quiet_start_min=?, quiet_end_min=?, max_reminders_per_day=? where id=?",

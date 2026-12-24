@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import GoalTracking from './GoalTracking';
 import Starters from './Starters';
+import GoalFile from './GoalFile';
 import GoalPlan from './GoalPlan';
 import GoalGraph from './GoalGraph';
 import { Err, Field, formData, nice, Page, State, useGet, useSave } from '../ui';
@@ -102,6 +103,7 @@ export default function Goals() {
         </form>
       )}
       <Starters />
+      <GoalFile />
       <State q={q} empty="No goals yet. Start with one goal for the year." />
       {graph ? <GoalGraph goals={goals} /> : tree(null)}
     </Page>

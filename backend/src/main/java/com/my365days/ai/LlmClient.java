@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.my365days.core.ApiException;
 import java.time.Duration;
 import java.util.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,7 +20,7 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 public class LlmClient {
     public record Message(String role, String content) {}
-    public record Reply(String text, int inputTokens, int outputTokens) {}
+    public record Reply(String text, int inputTokens, int outputTokens, String provider, String model) {}
 
     private static final int MAX_OUTPUT = 4000;
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -30,8 +31,19 @@ public class LlmClient {
     private final String base;
     private final RestClient http;
 
+    /** Used only when the first provider cannot answer. */
+    private final LlmClient fallback;
+
+    @Autowired
     LlmClient(@Value("${ai.provider}") String provider, @Value("${ai.model}") String model,
-              @Value("${ai.api-key}") String key, @Value("${ai.base-url}") String base) {
+              @Value("${ai.api-key}") String key, @Value("${ai.base-url}") String base,
+              @Value("${ai.fallback-provider:}") String otherProvider, @Value("${ai.fallback-model:}") String otherModel,
+              @Value("${ai.fallback-api-key:}") String otherKey, @Value("${ai.fallback-base-url:}") String otherBase) {
+        this(provider, model, key, base, new LlmClient(otherProvider, otherModel, otherKey, otherBase, null));
+    }
+
+    private LlmClient(String provider, String model, String key, String base, LlmClient fallback) {
+        this.fallback = fallback;
         this.provider = provider.trim().toLowerCase(Locale.ROOT);
         this.model = model.trim();
         this.key = key.trim();
@@ -55,6 +67,15 @@ public class LlmClient {
 
     public Reply complete(String system, List<Message> messages) {
         if (!configured()) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI is not configured on this server");
+        try {
+            return attempt(system, messages);
+        } catch (ApiException e) {
+            if (fallback == null || !fallback.configured()) throw e;
+            return fallback.attempt(system, messages);
+        }
+    }
+
+    private Reply attempt(String system, List<Message> messages) {
         for (int attempt = 1; ; attempt++) {
             try {
                 return send(system, messages);
@@ -120,9 +141,9 @@ public class LlmClient {
         return out;
     }
 
-    private static Reply reply(String text, JsonNode in, JsonNode out) {
+    private Reply reply(String text, JsonNode in, JsonNode out) {
         if (text.isBlank()) throw new ApiException(HttpStatus.BAD_GATEWAY, "The AI provider sent no text");
-        return new Reply(text, in.asInt(0), out.asInt(0));
+        return new Reply(text, in.asInt(0), out.asInt(0), provider, model);
     }
 
     private static void pause() {

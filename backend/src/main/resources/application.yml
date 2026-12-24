@@ -23,6 +23,13 @@ ai:
   model: ${AI_MODEL:}
   api-key: ${AI_API_KEY:}
   base-url: ${AI_BASE_URL:}
+  fallback-provider: ${AI_FALLBACK_PROVIDER:}
+  fallback-model: ${AI_FALLBACK_MODEL:}
+  fallback-api-key: ${AI_FALLBACK_API_KEY:}
+  fallback-base-url: ${AI_FALLBACK_BASE_URL:}
+  # Optional, for the cost estimate shown to users. Use your provider's published prices.
+  price-input-per-million: ${AI_PRICE_INPUT:0}
+  price-output-per-million: ${AI_PRICE_OUTPUT:0}
 billing:
   # When false every feature is open, which suits a personal or self-hosted server.
   enforce: ${BILLING_ENFORCE:false}

@@ -40,10 +40,12 @@ public class AiController {
     public Map<String, Object> status() {
         UUID ws = current.workspace();
         var s = ai.settings(ws);
+        Map<String, Object> usage = new LinkedHashMap<>(ai.usage(ws));
+        usage.put("estimatedMonthCost", ai.monthCost(ws));
         return Map.of("configured", llm.configured(), "provider", llm.configured() ? llm.provider : "", "model", llm.configured() ? llm.model : "",
                 "categories", AiService.CATEGORIES, "shared", ai.shared(ws).stream().filter(x -> !x.isEmpty()).toList(),
                 "dailyRequests", s.get("dailyRequests"), "monthlyTokens", s.get("monthlyTokens"), "coachingStyle", s.get("coachingStyle"),
-                "usage", ai.usage(ws));
+                "usage", usage);
     }
 
     @PutMapping("/settings")

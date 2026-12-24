@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { Dictate, ReadAloud } from '../voice';
 import { ScheduleBuilder } from './Builder';
+import Commands from './Commands';
 import { Err, Field, formData, Page, State, useGet, useSave } from '../ui';
 
 const PROMPTS = ['What should I do today?', 'What should I do in the next 30 minutes?', 'Which goals am I neglecting?',
@@ -112,6 +113,7 @@ export default function Coach() {
       {s && <>
         {!s.configured && <p className="panel">AI is not set up on this server. Planning, the template breakdown and everything else work without it.
           To turn it on, set AI_PROVIDER, AI_MODEL and AI_API_KEY in the environment file.</p>}
+        <Commands />
         <Chat configured={s.configured} />
         <Breakdown configured={s.configured} />
         <Memory />
@@ -127,7 +129,7 @@ export default function Coach() {
             <Field label="Requests a day"><input name="dailyRequests" type="number" min={0} max={1000} defaultValue={s.dailyRequests} /></Field>
             <Field label="Tokens a month"><input name="monthlyTokens" type="number" min={0} defaultValue={s.monthlyTokens} /></Field>
           </div>
-          <p className="muted">Used: {s.usage.requestsToday} requests today, {s.usage.tokensThisMonth} tokens this month{s.configured && ` (${s.provider}, ${s.model})`}.</p>
+          <p className="muted">Used: {s.usage.requestsToday} requests today, {s.usage.tokensThisMonth} tokens this month{s.configured && ` (${s.provider}, ${s.model})`}.{s.usage.estimatedMonthCost != null && ` Estimated cost this month: ${s.usage.estimatedMonthCost}.`}</p>
           <div className="row"><button className="primary">Save</button><button type="button" onClick={() => show.mutate()}>Show what would be sent</button></div>
           <Err e={save.error || show.error} />
           {preview && <pre style={{ whiteSpace: 'pre-wrap' }}>{preview}</pre>}
