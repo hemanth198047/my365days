@@ -1,3 +1,5 @@
+import DayGrid from './DayGrid';
+import Years from './Years';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { addDays, hm, iso, Page, State, tone, useGet } from '../ui';
@@ -7,7 +9,7 @@ const label = (day: string) => new Date(day + 'T12:00').toLocaleDateString(undef
 const mark: Record<string, string> = { COMPLETE: '✓ ', PARTIAL: '◐ ', SKIPPED: '✕ ', IN_PROGRESS: '▶ ' };
 const asleep = (b: any) => b.category.toLowerCase().startsWith('sleep');
 
-type View = 'week' | 'month' | 'agenda';
+type View = 'day' | 'week' | 'month' | 'agenda' | 'years';
 
 export default function Schedule() {
   const [view, setView] = useState<View>('week');
@@ -15,17 +17,19 @@ export default function Schedule() {
   const d = new Date(day + 'T12:00');
   const monthStart = iso(new Date(d.getFullYear(), d.getMonth(), 1));
   const from = view === 'week' ? mondayOf(day) : view === 'month' ? mondayOf(monthStart) : day;
-  const to = view === 'week' ? addDays(from, 6) : view === 'month' ? addDays(from, 41) : addDays(from, 13);
+  const to = view === 'day' || view === 'years' ? from : view === 'week' ? addDays(from, 6) : view === 'month' ? addDays(from, 41) : addDays(from, 13);
   const q = useGet<any[]>(`/schedule?from=${from}&to=${to}`);
   const step = (n: number) => setDay(view === 'month' ? iso(new Date(d.getFullYear(), d.getMonth() + n, 1)) : addDays(day, n * (view === 'week' ? 7 : 14)));
   return (
     <Page title="Schedule" actions={<>
-      {(['week', 'month', 'agenda'] as View[]).map((v) => <button key={v} className={v === view ? 'primary' : ''} aria-pressed={v === view} onClick={() => setView(v)}>{v}</button>)}
+      {(['day', 'week', 'month', 'agenda', 'years'] as View[]).map((v) => <button key={v} className={v === view ? 'primary' : ''} aria-pressed={v === view} onClick={() => setView(v)}>{v}</button>)}
       <button onClick={() => step(-1)} aria-label="Earlier">‹</button>
       <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} aria-label="Date" />
       <button onClick={() => step(1)} aria-label="Later">›</button>
     </>}>
       <State q={q} />
+      {view === 'day' && <DayGrid day={day} />}
+      {view === 'years' && <Years from={d.getFullYear()} />}
       {view === 'week' && <div className="week">{q.data?.map((x) => <section key={x.day}>
         <Link to={`/plan?day=${x.day}`}><strong>{label(x.day)}</strong></Link>
         {x.blocks.filter((b: any) => !asleep(b)).map((b: any) => <div key={b.id} className={`chip ${tone(b.category)}`} title={b.category}>

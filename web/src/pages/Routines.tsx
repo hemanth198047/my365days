@@ -1,3 +1,4 @@
+import Templates from './Templates';
 import RoutineShare from './RoutineShare';
 import { useState } from 'react';
 import { api } from '../api';
@@ -57,6 +58,7 @@ export default function Routines() {
         );
       })}
       <RoutineShare />
+      <Templates />
     </Page>
   );
 }

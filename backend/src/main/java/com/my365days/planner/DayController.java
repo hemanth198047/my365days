@@ -68,6 +68,34 @@ public class DayController {
                 where workspace_id = ? and day = ? and start_min = ?""", p.status(), p.note(), p.actualMin(), ws, day, p.startMin()));
     }
 
+    public record Move(@Min(0) @Max(1439) int startMin) {}
+
+    /**
+     * Moves a block to a new start time. It goes into free space, or swaps places with a block of the same length.
+     * Recorded and fixed blocks stay where they are.
+     */
+    @PostMapping("/blocks/{id}/move")
+    @Transactional
+    public void move(@PathVariable LocalDate day, @PathVariable UUID id, @Valid @RequestBody Move m) {
+        UUID ws = current.workspace();
+        var b = db.one("select start_min, end_min, status, locked from time_block where id = ? and workspace_id = ? and day = ? for update", id, ws, day);
+        if (b.get("status") != null || Boolean.TRUE.equals(b.get("locked"))) throw ApiException.conflict("Recorded and fixed blocks cannot be moved");
+        int from = (Integer) b.get("startMin"), length = (Integer) b.get("endMin") - from, to = m.startMin(), end = to + length;
+        var inTheWay = db.rows("""
+                select id, day, activity, start_min, end_min, status, locked from time_block
+                where workspace_id = ? and id <> ? and day between ? and ?
+                  and (day - ?::date) * 1440 + start_min < ? and (day - ?::date) * 1440 + end_min > ?""",
+                ws, id, day.minusDays(1), day.plusDays(1), day, end, day, to);
+        if (!inTheWay.isEmpty()) {
+            var other = inTheWay.get(0);
+            boolean swap = inTheWay.size() == 1 && day.equals(other.get("day")) && other.get("status") == null
+                    && !Boolean.TRUE.equals(other.get("locked")) && (Integer) other.get("startMin") == to && (Integer) other.get("endMin") == end;
+            if (!swap) throw ApiException.conflict("No room there. In the way: " + other.get("activity"));
+            db.update("update time_block set start_min = ?, end_min = ? where id = ?", from, from + length, other.get("id"));
+        }
+        db.update("update time_block set start_min = ?, end_min = ? where id = ?", to, end, id);
+    }
+
     @PutMapping("/blocks/{id}")
     @Transactional
     public void update(@PathVariable LocalDate day, @PathVariable UUID id, @Valid @RequestBody Block b) {

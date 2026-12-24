@@ -92,3 +92,8 @@ progress { width: 100%; accent-color: var(--accent); }
 .bars .track { margin: 0; }
 .stats small { display: block; max-width: 14rem; }
 input[type=file] { max-width: 100%; }
+.daygrid { position: relative; margin-top: .5rem; }
+.daygrid .hour { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); font-size: .75rem; color: var(--muted, #777); }
+.daygrid .slot { position: absolute; left: 3.5rem; right: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 0 .4rem; font-size: .8rem; z-index: 1; user-select: none; }
+.daygrid .slot.movable { cursor: grab; touch-action: none; }
+.daygrid .grip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; }

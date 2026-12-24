@@ -1,3 +1,4 @@
+import { Dictate } from '../voice';
 import { api } from '../api';
 import { Err, formData, iso, Page, State, useGet, useSave } from '../ui';
 
@@ -12,6 +13,7 @@ export default function Tasks() {
     <Page title="Tasks">
       <form className="panel grid" onSubmit={(e) => { const form = e.currentTarget; add.mutate(formData(e), { onSuccess: () => form.reset() }); }}>
         <input name="title" required placeholder="What needs doing?" aria-label="Task title" />
+        <Dictate onText={(t) => { const box = document.querySelector<HTMLInputElement>('input[name=title]'); if (box) box.value = t; }} />
         <select name="goalId" aria-label="Goal"><option value="">No goal</option>{goals.data?.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select>
         <input name="dueDate" type="date" aria-label="Due date" />
         <select name="priority" defaultValue="3" aria-label="Priority">{[1, 2, 3, 4, 5].map((p) => <option key={p} value={p}>Priority {p}</option>)}</select>

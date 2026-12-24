@@ -134,6 +134,16 @@
 | F128 | Notion import | Stub checked | yes | yes | no | page titles only |
 | F129 | Backup to Google Drive or OneDrive | Google stub checked | yes | yes | no | manual; OneDrive not checked |
 | F130 | Disconnect | Checked | yes | yes | no | already imported tasks are kept |
+| F131 | Day view to the minute | Browser checked | yes | yes | no |  |
+| F132 | Drag or arrow keys to move blocks | Mouse drag and API checked | yes | yes | no | swaps only equal slots; keyboard and resize not checked |
+| F133 | Multi-year view | API checked | yes | yes | no | five years by month |
+| F134 | Spoken input | Coded | yes | yes | no | browser speech support needed; not exercised |
+| F135 | Read replies aloud | Coded | yes | yes | no | not exercised |
+| F136 | Template library: publish | API checked | yes | yes | no | visible to all users of the server |
+| F137 | Template library: preview and copy | API checked | yes | yes | no |  |
+| F138 | Template reporting and removal | Partly checked | yes | yes | no | hidden after three reports; no moderator screen |
+| F139 | Templates in data export | Coded | yes | yes | no |  |
+| F140 | Move refuses overlaps and recorded blocks | Overlap checked | yes | yes | no |  |
 
 ## Still to do
 **Testing and hardening (batch 11):** automated tests, authorization tests, security review, using every screen, Docker images, PowerShell scripts, a device run of the mobile app.

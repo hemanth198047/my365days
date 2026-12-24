@@ -82,6 +82,20 @@ public class ViewController {
         return m;
     }
 
+    /** One row per month across several years. */
+    @GetMapping("/years")
+    public List<Map<String, Object>> years(@RequestParam int from, @RequestParam(defaultValue = "5") int count) {
+        if (from < 1970 || from > 2200 || count < 1 || count > 10) throw ApiException.bad("Choose up to ten years");
+        UUID ws = current.workspace();
+        return db.rows("""
+                with months as (select generate_series(make_date(?, 1, 1), make_date(?, 12, 1), interval '1 month')::date as m)
+                select extract(year from m)::int as year, extract(month from m)::int as month,
+                  (select count(*)::int from planned_day p where p.workspace_id = ? and date_trunc('month', p.day) = m) as saved_days,
+                  (select count(*)::int from time_block b where b.workspace_id = ? and b.status = 'COMPLETE' and date_trunc('month', b.day) = m) as done,
+                  (select count(*)::int from goal g where g.workspace_id = ? and date_trunc('month', g.due_date) = m) as goals_due
+                from months order by 1, 2""", from, from + count - 1, ws, ws, ws);
+    }
+
     @GetMapping("/search")
     public List<Map<String, Object>> search(@RequestParam String q) {
         String term = q.trim();

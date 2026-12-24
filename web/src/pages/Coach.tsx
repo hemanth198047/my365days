@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
+import { Dictate, ReadAloud } from '../voice';
 import { Err, Field, formData, Page, State, useGet, useSave } from '../ui';
 
 const PROMPTS = ['What should I do today?', 'What should I do in the next 30 minutes?', 'Which goals am I neglecting?',
@@ -15,10 +16,11 @@ function Chat({ configured }: { configured: boolean }) {
   const clear = useSave(() => api('/ai/messages', 'DELETE'));
   return (
     <section className="panel">
-      <ul className="list">{q.data?.map((m) => <li key={m.id}><strong>{m.role === 'user' ? 'You' : 'Coach'}</strong><div style={{ whiteSpace: 'pre-wrap' }}>{m.content}</div></li>)}</ul>
+      <ul className="list">{q.data?.map((m) => <li key={m.id}><strong>{m.role === 'user' ? 'You' : 'Coach'}</strong><div style={{ whiteSpace: 'pre-wrap' }}>{m.content}</div>{m.role !== 'user' && <ReadAloud text={m.content} />}</li>)}</ul>
       <div className="row">{PROMPTS.map((p) => <button key={p} disabled={!configured} onClick={() => setText(p)}>{p}</button>)}</div>
       <form className="row" style={{ marginTop: '.75rem' }} onSubmit={(e) => { e.preventDefault(); if (text.trim()) send.mutate(text); }}>
         <input style={{ flex: 1 }} value={text} onChange={(e) => setText(e.target.value)} disabled={!configured} aria-label="Message to coach" />
+        <Dictate onText={(t) => setText((old) => (old ? old + ' ' : '') + t)} />
         <button className="primary" disabled={!configured || send.isPending}>{send.isPending ? 'Thinking…' : 'Send'}</button>
         {!!q.data?.length && <button type="button" className="link danger" onClick={() => confirm('Delete the conversation?') && clear.mutate()}>Delete chat</button>}
       </form>

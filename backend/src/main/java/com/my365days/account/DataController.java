@@ -47,6 +47,7 @@ public class DataController {
         for (String t : List.of("milestone", "goal_dependency"))
             out.put(t, json("select to_jsonb(x)::text as j from " + t + " x join goal g on g.id = x.goal_id where g.workspace_id = ?", ws));
         out.put("family_item", json("select to_jsonb(x)::text as j from family_item x join family_member m on m.id = x.created_by where m.workspace_id = ?", ws));
+        out.put("routine_template", json("select to_jsonb(x)::text as j from routine_template x join workspace w on w.owner_id = x.owner_id where w.id = ?", ws));
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"my365days-data.json\"").body(out);
     }
 
