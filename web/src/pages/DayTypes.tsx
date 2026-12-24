@@ -27,7 +27,7 @@ export default function DayTypes({ routines }: { routines: any[] }) {
         <Field label="To"><input type="date" name="to" defaultValue={iso(new Date())} required /></Field>
         <button>Use for these dates</button>
       </form>
-      {period.data && <p role="status">Applied to {period.data.applied} days{period.data.kept > 0 && `; ${period.data.kept} with a saved schedule were left as they were`}.</p>}
+      {period.isSuccess && <p role="status">Applied to {(period.data as any).applied} days{(period.data as any).kept > 0 ? `; ${(period.data as any).kept} with a saved schedule were left as they were` : ''}.</p>}
       <ul className="list">{periods.data?.map((p) => <li key={p.first + p.name} className="row">
         <span style={{ flex: 1 }}>{p.first} to {p.last}: {p.name} ({p.variant})</span>
         <button className="link danger" onClick={() => clear.mutate({ from: p.first, to: p.last })}>Remove</button></li>)}</ul>
