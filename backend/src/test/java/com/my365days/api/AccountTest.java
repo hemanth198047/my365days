@@ -55,6 +55,13 @@ class AccountTest extends ApiTest {
     }
 
     @Test
+    void ordinaryUseIsNotSlowedDown() {
+        User u = register();
+        var from = Map.of("X-Forwarded-For", "198.51.100.9");
+        for (int i = 0; i < 40; i++) assertEquals(200, raw("GET", "/api/auth/me", null, u.token(), from).status());
+    }
+
+    @Test
     void deletingAnAccountNeedsThePasswordAndRemovesIt() {
         User u = register();
         ok(u, "POST", "/api/tasks", Map.of("title", "to be removed"));
